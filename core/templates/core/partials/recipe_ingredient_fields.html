@@ -1,0 +1,21 @@
+<div class="recipe-ingredient-row">
+    {% for hidden in ingredient_form.hidden_fields %}{{ hidden }}{% endfor %}
+    <div class="row g-3 align-items-end">
+        {% for field in ingredient_form.visible_fields %}
+            {% if field.name == "DELETE" %}
+                <div class="col-12 col-md-2 recipe-delete-field">
+                    <div class="form-check">
+                        {{ field }}
+                        <label class="form-check-label" for="{{ field.id_for_label }}">Remove</label>
+                    </div>
+                </div>
+            {% else %}
+                <div class="{% if field.name == 'ingredient' %}col-12 col-md-5{% elif field.name == 'quantity' %}col-6 col-md-3{% else %}col-6 col-md-2{% endif %}">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<div class="recipe-field-errors">{{ field.errors }}</div>{% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>

@@ -1,0 +1,45 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}{{ family_member.name }} | Family Preferences{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block family_nav_class %}active{% endblock %}
+{% block page_title %}{{ family_member.name }}{% endblock %}
+{% block page_subtitle %}{{ family_member.relationship }} · {{ family_member.age }} years old{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-outline-button" href="{% url 'family_dashboard' %}">All family members</a>
+    <a class="btn recipe-outline-button" href="{% url 'family_member_edit' family_member.pk %}">Edit member</a>
+    <a class="btn btn-outline-danger" href="{% url 'family_member_delete' family_member.pk %}">Delete member</a>
+{% endblock %}
+
+{% block content %}
+    <section class="family-preferences-panel">
+        <div class="family-section-heading">
+            <div>
+                <p class="pantry-kicker">FOOD PROFILE</p>
+                <h3>Food preferences</h3>
+            </div>
+            <a class="btn recipe-primary-button" href="{% url 'family_preference_create' family_member.pk %}">+ Add preference</a>
+        </div>
+
+        {% if family_member.preferences.all %}
+            <div class="family-preference-list">
+                {% for preference in family_member.preferences.all %}
+                    <article class="family-preference-row">
+                        <div class="family-preference-type">{{ preference.get_preference_type_display }}</div>
+                        <div class="family-preference-value">{{ preference.item_name }}</div>
+                        <div class="family-preference-actions">
+                            <a href="{% url 'family_preference_edit' family_member.pk preference.pk %}">Edit</a>
+                            <a class="family-delete-link" href="{% url 'family_preference_delete' family_member.pk preference.pk %}">Delete</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="family-empty-inline">
+                <h4>No food preferences recorded</h4>
+                <p>Add dietary preferences, allergies, disliked foods, or food restrictions for this member.</p>
+                <a class="btn recipe-outline-button" href="{% url 'family_preference_create' family_member.pk %}">Add a preference</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

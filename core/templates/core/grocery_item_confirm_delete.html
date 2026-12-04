@@ -1,0 +1,20 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Remove {{ item.ingredient.name }} | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block grocery_nav_class %}active{% endblock %}
+{% block page_title %}Remove grocery item{% endblock %}
+{% block page_subtitle %}Review this change to your grocery list.{% endblock %}
+
+{% block content %}
+    <section class="recipe-delete-card grocery-delete-card">
+        <span class="recipe-delete-icon" aria-hidden="true">🛒</span>
+        <h1>Remove {{ item.ingredient.name }}?</h1>
+        <p>Remove {{ item.quantity|floatformat:"-2" }} {{ item.unit }} from <strong>{{ grocery_list.title }}</strong>?</p>
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn recipe-delete-button" type="submit">Yes, remove item</button>
+            <a class="btn recipe-cancel-button" href="{% url 'grocery_list_detail' grocery_list.pk %}">Keep item</a>
+        </form>
+    </section>
+{% endblock %}

@@ -1,0 +1,283 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | 404 Hunger Not Found</title>
+    <link rel="icon" type="image/png" href="{% static 'core/images/brand-icon.png.png' %}">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+        <div class="sidebar-brand">
+            <img src="{% static 'core/images/brand-icon.png.png' %}" alt="404 Hunger Not Found chef icon">
+            <h3>404 Hunger Not Found</h3>
+        </div>
+        <p class="small text-light">Eat Smart. Plan Better. Stay Full.</p>
+
+        <a class="active" href="/">Dashboard</a>
+        <a href="{% url 'meal_plan_week' %}">Meal Planning</a>
+        <a href="{% url 'recipe_list' %}">Recipes</a>
+        <a href="{% url 'pantry_dashboard' %}">My Pantry</a>
+        <a href="{% url 'grocery_dashboard' %}">Grocery List</a>
+        <a href="{% url 'purchase_history' %}">Purchase History</a>
+        <a href="{% url 'expiry_alert_list' %}">Expiry Alerts</a>
+        <a href="{% url 'leftover_dashboard' %}">Leftover Management</a>
+        <a href="{% url 'budget_dashboard' %}">Budget Tracking</a>
+        <a href="{% url 'reports_dashboard' %}">Reports &amp; Analytics</a>
+        <a href="{% url 'family_dashboard' %}">Family Preferences</a>
+        <a href="{% url 'profile' %}">Profile</a>
+        <a href="/admin/">Admin Panel</a>
+
+    </div>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Header -->
+        <header class="topbar">
+
+            <div>
+                <h2>Dashboard</h2>
+                <p>Welcome to your smart meal management system.</p>
+            </div>
+
+            <span class="profile">My Account</span>
+
+        </header>
+
+
+        <!-- Welcome Section -->
+        <section class="welcome-card">
+
+            <div>
+                <h2>Eat Smart. Plan Better. Stay Full.</h2>
+
+                <p>
+                    Manage meals, recipes, groceries and food budgets
+                    in one place.
+                </p>
+            </div>
+
+            <div class="welcome-icon">🍲</div>
+
+        </section>
+
+
+        <!-- Overview -->
+        <h4 class="section-title">Overview</h4>
+
+        <div class="row g-4">
+
+            <div class="col-md-4 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon">🍳</div>
+                    <h6>Total Recipes</h6>
+                    <h2>{{ total_recipes }}</h2>
+                </div>
+            </div>
+
+
+            <div class="col-md-4 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon">📅</div>
+                    <h6>Planned Meals</h6>
+                    <h2>{{ total_meals }}</h2>
+                </div>
+            </div>
+
+
+            <div class="col-md-4 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon">🥬</div>
+                    <h6>Pantry Items</h6>
+                    <h2>{{ total_pantry_items }}</h2>
+                </div>
+            </div>
+
+
+            <div class="col-md-4 col-lg-3">
+                <div class="stat-card dashboard-grocery-summary">
+                    <div class="stat-icon">🛒</div>
+                    <h6>Grocery Summary</h6>
+                    <div class="dashboard-grocery-metrics">
+                        <div class="dashboard-grocery-metric">
+                            <span>Total Grocery Items</span>
+                            <strong>{{ total_grocery_items }}</strong>
+                        </div>
+                        <div class="dashboard-grocery-metric">
+                            <span>Purchased Items</span>
+                            <strong>{{ purchased_grocery_items }}</strong>
+                        </div>
+                        <div class="dashboard-grocery-metric">
+                            <span>Pending Items</span>
+                            <strong>{{ pending_grocery_items }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="col-md-4 col-lg-3">
+                <div class="stat-card">
+                    <div class="stat-icon">♻️</div>
+                    <h6>Available Leftovers</h6>
+                    <h2>{{ total_leftovers }}</h2>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <a class="dashboard-budget-card" href="{% url 'budget_dashboard' %}">
+                    <div class="stat-icon">💰</div>
+                    <h6>Current Month Budget</h6>
+                    {% if current_budget %}
+                        <strong>{{ current_budget_metrics.remaining_balance|floatformat:2 }}</strong>
+                        <span>remaining of {{ current_budget.total_amount|floatformat:2 }}</span>
+                    {% else %}
+                        <strong>Set a budget</strong>
+                        <span>Track this month's spending</span>
+                    {% endif %}
+                </a>
+            </div>
+
+        </div>
+
+        <h4 class="section-title">Today's Meals</h4>
+        <div class="row g-4">
+            <div class="col-12">
+                <section class="meal-day-card">
+                    <header class="meal-day-heading">
+                        <h3>{{ today|date:"l" }}</h3>
+                        <span>{{ today|date:"M j" }}</span>
+                    </header>
+                    <div class="meal-day-slots">
+                        {% for meal in today_meals %}
+                            <article class="meal-slot">
+                                <div class="meal-slot-title">
+                                    <span>{{ meal.get_meal_type_display }}</span>
+                                </div>
+                                <a class="meal-slot-recipe" href="{% url 'recipe_detail' meal.recipe.pk %}">{{ meal.recipe.title }}</a>
+                                <p class="meal-slot-servings">{{ meal.servings }} serving{{ meal.servings|pluralize }}</p>
+                            </article>
+                        {% empty %}
+                            <p class="mb-0">No meals scheduled for today.</p>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <h4 class="section-title">This Week's Meals</h4>
+        <div class="row g-3 meal-week-grid">
+            {% for day in weekly_meal_overview %}
+                <div class="col-12 col-md-6 col-xl-4">
+                    <section class="meal-day-card h-100">
+                        <header class="meal-day-heading">
+                            <h3>{{ day.date|date:"l" }}</h3>
+                            <span>{{ day.date|date:"M j" }}</span>
+                        </header>
+                        <div class="meal-day-slots">
+                            {% for meal in day.meals %}
+                                <article class="meal-slot">
+                                    <div class="meal-slot-title">
+                                        <span>{{ meal.get_meal_type_display }}</span>
+                                    </div>
+                                    <a class="meal-slot-recipe" href="{% url 'recipe_detail' meal.recipe.pk %}">{{ meal.recipe.title }}</a>
+                                    <p class="meal-slot-servings">{{ meal.servings }} serving{{ meal.servings|pluralize }}</p>
+                                </article>
+                            {% empty %}
+                                <p class="mb-0">No meals planned for this day.</p>
+                            {% endfor %}
+                        </div>
+                    </section>
+                </div>
+            {% endfor %}
+        </div>
+
+
+        <!-- Quick Access -->
+        <h4 class="section-title">Quick Access</h4>
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg-4">
+                <div class="quick-card">
+                    <a class="dashboard-card-link" href="{% url 'meal_plan_week' %}">
+                        <h5>📅 Meal Planning</h5>
+                        <p>Organize daily and weekly meals.</p>
+                    </a>
+                </div>
+            </div>
+
+
+            <div class="col-md-6 col-lg-4">
+                <div class="quick-card">
+                    <a class="dashboard-card-link" href="{% url 'recipe_list' %}">
+                        <h5>🍳 Recipe Management</h5>
+                        <p>Explore and manage your favorite recipes.</p>
+                    </a>
+                </div>
+            </div>
+
+
+            <div class="col-md-6 col-lg-4">
+                <div class="quick-card">
+                    <a class="dashboard-card-link" href="{% url 'grocery_dashboard' %}">
+                        <h5>🛒 Grocery Management</h5>
+                        <p>Manage your shopping list and ingredients.</p>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="quick-card">
+                    <a class="dashboard-card-link" href="{% url 'budget_dashboard' %}">
+                        <h5>💰 Budget Tracking</h5>
+                        <p>Review your monthly budget and expenses.</p>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="quick-card">
+                    <a class="dashboard-card-link" href="{% url 'reports_dashboard' %}">
+                        <h5>📊 Reports &amp; Analytics</h5>
+                        <p>Review meal, budget, pantry, leftover and grocery activity.</p>
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="quick-card">
+                    <a class="dashboard-card-link" href="{% url 'family_dashboard' %}">
+                        <h5>👨‍👩‍👧‍👦 Family Preferences</h5>
+                        <p>Manage household members and their food preferences.</p>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- Footer -->
+        <footer>
+            © 2026 404 Hunger Not Found
+        </footer>
+
+    </main>
+
+</body>
+</html>

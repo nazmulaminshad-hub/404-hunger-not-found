@@ -1,0 +1,18 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Delete {{ recipe.title }} | 404 Hunger Not Found{% endblock %}
+{% block page_title %}Delete recipe{% endblock %}
+{% block page_subtitle %}Review this action before continuing.{% endblock %}
+
+{% block content %}
+    <section class="recipe-delete-card">
+        <span class="recipe-delete-icon" aria-hidden="true">🗑️</span>
+        <h1>Delete “{{ recipe.title }}”?</h1>
+        <p>This will permanently remove the recipe and its associated ingredient quantities. This action cannot be undone.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn recipe-delete-button" type="submit">Yes, delete recipe</button>
+            <a class="btn recipe-cancel-button" href="{% url 'recipe_detail' recipe.pk %}">Keep recipe</a>
+        </form>
+    </section>
+{% endblock %}

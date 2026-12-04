@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Recipes | 404 Hunger Not Found{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'core/images/brand-icon.png.png' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <img src="{% static 'core/images/brand-icon.png.png' %}" alt="404 Hunger Not Found chef icon">
+            <h3>404 Hunger Not Found</h3>
+        </div>
+        <p class="small text-light">Eat Smart. Plan Better. Stay Full.</p>
+        <a class="{% block dashboard_nav_class %}{% endblock %}" href="{% url 'dashboard' %}">Dashboard</a>
+        <a class="{% block recipe_nav_class %}active{% endblock %}" href="{% url 'recipe_list' %}">Recipes</a>
+        <a class="{% block meal_planning_nav_class %}{% endblock %}" href="{% url 'meal_plan_week' %}">Meal Planning</a>
+        <a class="{% block pantry_nav_class %}{% endblock %}" href="{% url 'pantry_dashboard' %}">My Pantry</a>
+        <a class="{% block grocery_nav_class %}{% endblock %}" href="{% url 'grocery_dashboard' %}">Grocery List</a>
+        <a class="{% block purchase_nav_class %}{% endblock %}" href="{% url 'purchase_history' %}">Purchase History</a>
+        <a class="{% block expiry_nav_class %}{% endblock %}" href="{% url 'expiry_alert_list' %}">Expiry Alerts</a>
+        <a class="{% block leftover_nav_class %}{% endblock %}" href="{% url 'leftover_dashboard' %}">Leftover Management</a>
+        <a class="{% block budget_nav_class %}{% endblock %}" href="{% url 'budget_dashboard' %}">Budget Tracking</a>
+        <a class="{% block reports_nav_class %}{% endblock %}" href="{% url 'reports_dashboard' %}">Reports &amp; Analytics</a>
+        <a class="{% block family_nav_class %}{% endblock %}" href="{% url 'family_dashboard' %}">Family Preferences</a>
+        <a class="{% block profile_nav_class %}{% endblock %}" href="{% url 'profile' %}">Profile</a>
+        <a href="/admin/">Admin Panel</a>
+        <div class="sidebar-account">
+            {% if user.is_authenticated %}
+                <span>Signed in as {{ user.username }}</span>
+                <form method="post" action="{% url 'logout' %}" class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-link p-0 text-light text-decoration-none" type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Log in</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h2>{% block page_title %}Recipes{% endblock %}</h2>
+                <p>{% block page_subtitle %}Find inspiration for your next meal.{% endblock %}</p>
+            </div>
+            <div class="recipe-header-actions">{% block header_actions %}{% endblock %}</div>
+        </header>
+        {% if messages %}
+            <div class="app-messages" aria-live="polite">
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

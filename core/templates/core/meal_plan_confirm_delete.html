@@ -1,0 +1,23 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Remove planned meal | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block meal_planning_nav_class %}active{% endblock %}
+{% block page_title %}Remove planned meal{% endblock %}
+{% block page_subtitle %}Review this change to your weekly plan.{% endblock %}
+
+{% block content %}
+    <section class="recipe-delete-card meal-plan-delete-card">
+        <span class="recipe-delete-icon" aria-hidden="true">🗓️</span>
+        <h1>Remove this meal?</h1>
+        <p>
+            Remove <strong>{{ meal_plan.recipe.title }}</strong> from
+            {{ meal_plan.get_meal_type_display }} on {{ meal_plan.date|date:"l, F j" }}?
+        </p>
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn recipe-delete-button" type="submit">Yes, remove meal</button>
+            <a class="btn recipe-cancel-button" href="{% url 'meal_plan_week' %}?week={{ meal_plan.date|date:'Y-m-d' }}">Keep meal</a>
+        </form>
+    </section>
+{% endblock %}

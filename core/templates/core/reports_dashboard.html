@@ -1,0 +1,298 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Reports &amp; Analytics | 404 Hunger Not Found{% endblock %}
+{% block reports_nav_class %}active{% endblock %}
+{% block page_title %}Reports &amp; Analytics{% endblock %}
+{% block page_subtitle %}Explore your meal, budget, pantry, leftover and grocery activity.{% endblock %}
+
+{% block content %}
+<section class="report-filter-panel">
+    <form method="get" action="{% url 'reports_dashboard' %}" class="row g-3 align-items-end">
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label" for="{{ date_form.start_date.id_for_label }}">{{ date_form.start_date.label }}</label>
+            {{ date_form.start_date }}
+            {% for error in date_form.start_date.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label" for="{{ date_form.end_date.id_for_label }}">{{ date_form.end_date.label }}</label>
+            {{ date_form.end_date }}
+            {% for error in date_form.end_date.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="col-lg-6 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-success">Apply filters</button>
+            <a class="btn btn-outline-secondary" href="{% url 'reports_dashboard' %}">Reset</a>
+            {% if report_data %}
+                <a class="btn btn-outline-success ms-lg-auto" href="{% url 'reports_csv' %}?start_date={{ report_data.start_date|date:'Y-m-d' }}&amp;end_date={{ report_data.end_date|date:'Y-m-d' }}">Download CSV</a>
+                <a class="btn btn-success" href="{% url 'reports_pdf' %}?start_date={{ report_data.start_date|date:'Y-m-d' }}&amp;end_date={{ report_data.end_date|date:'Y-m-d' }}">Download PDF</a>
+            {% endif %}
+        </div>
+    </form>
+    {% if date_form.non_field_errors %}
+        <div class="alert alert-danger mt-3 mb-0" role="alert">
+            {% for error in date_form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+    {% endif %}
+</section>
+
+{% if report_data %}
+    <p class="report-range-caption">
+        Showing records from <strong>{{ report_data.start_date|date:"M d, Y" }}</strong> through
+        <strong>{{ report_data.end_date|date:"M d, Y" }}</strong>.
+        Pantry items and grocery items are selected by their added date; current expiry and purchase states are shown.
+    </p>
+
+    <section class="report-summary-grid" aria-label="Report summary">
+        <article class="report-summary-card">
+            <span>Planned meals</span>
+            <strong>{{ report_data.meal.total }}</strong>
+        </article>
+        <article class="report-summary-card">
+            <span>Expenses</span>
+            <strong>{{ report_data.budget.expense_total|floatformat:2 }}</strong>
+        </article>
+        <article class="report-summary-card">
+            <span>Pantry records added</span>
+            <strong>{{ report_data.pantry.total }}</strong>
+        </article>
+        <article class="report-summary-card">
+            <span>Leftovers stored</span>
+            <strong>{{ report_data.leftover.total }}</strong>
+        </article>
+        <article class="report-summary-card">
+            <span>Grocery items added</span>
+            <strong>{{ report_data.grocery.item_count }}</strong>
+        </article>
+    </section>
+
+    <section class="report-panel">
+        <div class="report-panel-heading">
+            <div>
+                <h3>Meal Planning</h3>
+                <p>{{ report_data.meal.total }} planned meal{{ report_data.meal.total|pluralize }} in this date range</p>
+            </div>
+        </div>
+        <div class="report-meal-types">
+            {% for row in report_data.meal.type_summary %}
+                <div><span>{{ row.label }}</span><strong>{{ row.count }}</strong></div>
+            {% endfor %}
+        </div>
+        <div class="row g-4 mt-1">
+            <div class="col-lg-4">
+                <h4 class="report-subheading">Most-used recipes</h4>
+                {% if report_data.meal.most_used_recipes %}
+                    <ol class="report-ranked-list">
+                        {% for recipe in report_data.meal.most_used_recipes %}
+                            <li><span>{{ recipe.recipe__title }}</span><strong>{{ recipe.plan_count }}</strong></li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p class="report-empty-state">No planned recipes in this date range.</p>
+                {% endif %}
+            </div>
+            <div class="col-lg-4">
+                <h4 class="report-subheading">Weekly summary</h4>
+                {% if report_data.meal.weekly_summary %}
+                    <div class="table-responsive">
+                        <table class="table table-sm report-table">
+                            <thead><tr><th>Week starting</th><th>Meals</th></tr></thead>
+                            <tbody>
+                                {% for row in report_data.meal.weekly_summary %}
+                                    <tr><td>{{ row.start_date|date:"M d, Y" }}</td><td>{{ row.count }}</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="report-empty-state">No weekly activity to show.</p>
+                {% endif %}
+            </div>
+            <div class="col-lg-4">
+                <h4 class="report-subheading">Monthly summary</h4>
+                {% if report_data.meal.monthly_summary %}
+                    <div class="table-responsive">
+                        <table class="table table-sm report-table">
+                            <thead><tr><th>Month</th><th>Meals</th></tr></thead>
+                            <tbody>
+                                {% for row in report_data.meal.monthly_summary %}
+                                    <tr><td>{{ row.label }}</td><td>{{ row.count }}</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="report-empty-state">No monthly activity to show.</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="report-panel">
+        <div class="report-panel-heading">
+            <div>
+                <h3>Budget &amp; Expenses</h3>
+                <p>Expenses use their recorded date. Budgets are full-month allocations for each month touched by the selected range; they are not prorated.</p>
+            </div>
+            {% if report_data.budget.over_budget %}
+                <span class="badge text-bg-danger">Over budget</span>
+            {% endif %}
+        </div>
+        <div class="report-metrics-grid">
+            <div><span>Budget allocation</span><strong>{{ report_data.budget.total|floatformat:2 }}</strong></div>
+            <div><span>Total expenses</span><strong>{{ report_data.budget.expense_total|floatformat:2 }}</strong></div>
+            <div><span>Remaining balance</span><strong>{{ report_data.budget.remaining_balance|floatformat:2 }}</strong></div>
+            <div><span>Budget used</span><strong>{{ report_data.budget.usage_percentage }}%</strong></div>
+        </div>
+        <div class="row g-4 mt-1">
+            <div class="col-lg-6">
+                <h4 class="report-subheading">Budget versus spending</h4>
+                {% if report_data.budget.total or report_data.budget.expense_total %}
+                    <div class="budget-comparison-chart" role="img" aria-label="Budget compared with spending">
+                        {% for row in report_data.budget.comparison %}
+                            <div class="budget-comparison-row">
+                                <div class="budget-comparison-label"><span>{{ row.label }}</span><strong>{{ row.amount|floatformat:2 }}</strong></div>
+                                <div class="budget-comparison-track"><span class="budget-comparison-bar {% if row.label == 'Spent' %}budget-comparison-spent{% endif %}" style="width: {{ row.width_percent }}%"></span></div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="report-empty-state">No budget or expense records overlap this date range.</p>
+                {% endif %}
+            </div>
+            <div class="col-lg-6">
+                <h4 class="report-subheading">Expenses by date</h4>
+                {% if report_data.budget.expense_by_date %}
+                    <div class="budget-daily-chart" role="img" aria-label="Expenses by date">
+                        {% for row in report_data.budget.expense_by_date %}
+                            <div class="budget-chart-row">
+                                <span class="budget-chart-label">{{ row.expense_date|date:"M d" }}</span>
+                                <div class="budget-chart-track"><span style="width: {{ row.width_percent }}%"></span></div>
+                                <strong>{{ row.total|floatformat:2 }}</strong>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="report-empty-state">No expenses recorded in this date range.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% if report_data.budget.over_budget %}
+            <div class="alert alert-danger mt-3 mb-0" role="alert">Expenses exceed the selected period's monthly budget allocation.</div>
+        {% endif %}
+        {% if report_data.budget.expenses %}
+            <h4 class="report-subheading mt-4">Expense history</h4>
+            <div class="table-responsive">
+                <table class="table report-table">
+                    <thead><tr><th>Date</th><th>Description</th><th>Budget</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>
+                        {% for expense in report_data.budget.expenses %}
+                            <tr><td>{{ expense.expense_date|date:"M d, Y" }}</td><td>{{ expense.description }}</td><td>{{ expense.budget.title }}</td><td class="text-end">{{ expense.amount|floatformat:2 }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="report-empty-state mt-3">No expenses recorded in this date range.</p>
+        {% endif %}
+    </section>
+
+    <section class="report-panel">
+        <div class="report-panel-heading">
+            <div><h3>Pantry &amp; Expiry</h3><p>Inventory records added during the selected range, grouped without combining different units. Status is based on today.</p></div>
+        </div>
+        <div class="report-status-grid">
+            <div class="expiry-status-card expired"><span>Expired</span><strong>{{ report_data.pantry.status_counts.expired }}</strong></div>
+            <div class="expiry-status-card expiring-today"><span>Expiring Today</span><strong>{{ report_data.pantry.status_counts.expiring_today }}</strong></div>
+            <div class="expiry-status-card expiring-soon"><span>Expiring Soon</span><strong>{{ report_data.pantry.status_counts.expiring_soon }}</strong></div>
+            <div class="expiry-status-card safe"><span>Safe</span><strong>{{ report_data.pantry.status_counts.safe }}</strong></div>
+            <div class="expiry-status-card no-expiry"><span>No Expiry Date</span><strong>{{ report_data.pantry.status_counts.no_expiry_date }}</strong></div>
+        </div>
+        {% if report_data.pantry.groups %}
+            <h4 class="report-subheading mt-4">Inventory by ingredient and unit</h4>
+            <div class="table-responsive">
+                <table class="table report-table">
+                    <thead><tr><th>Ingredient</th><th>Unit</th><th>Records</th><th class="text-end">Total quantity</th></tr></thead>
+                    <tbody>
+                        {% for group in report_data.pantry.groups %}
+                            <tr><td>{{ group.ingredient__name }}</td><td>{{ group.unit }}</td><td>{{ group.item_count }}</td><td class="text-end">{{ group.total_quantity|floatformat:2 }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <h4 class="report-subheading mt-4">Pantry item expiry details</h4>
+            <div class="table-responsive">
+                <table class="table report-table">
+                    <thead><tr><th>Ingredient</th><th>Quantity</th><th>Expiry date</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for item in report_data.pantry.items %}
+                            <tr><td>{{ item.ingredient.name }}</td><td>{{ item.quantity|floatformat:2 }} {{ item.unit }}</td><td>{{ item.expiry_date|date:"M d, Y"|default:"—" }}</td><td><span class="badge expiry-badge {{ item.expiry_status_key }}">{{ item.expiry_status }}</span></td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="report-empty-state mt-3">No pantry records were added in this date range.</p>
+        {% endif %}
+    </section>
+
+    <section class="report-panel">
+        <div class="report-panel-heading">
+            <div><h3>Leftovers</h3><p>Leftovers are included by stored date. Expiry counts include available items only.</p></div>
+        </div>
+        <div class="report-metrics-grid">
+            <div><span>Total</span><strong>{{ report_data.leftover.total }}</strong></div>
+            <div><span>Available</span><strong>{{ report_data.leftover.status_counts.available }}</strong></div>
+            <div><span>Consumed</span><strong>{{ report_data.leftover.status_counts.consumed }}</strong></div>
+            <div><span>Discarded</span><strong>{{ report_data.leftover.status_counts.discarded }}</strong></div>
+        </div>
+        <div class="report-status-grid mt-3">
+            <div class="expiry-status-card expired"><span>Expired</span><strong>{{ report_data.leftover.expiry_counts.expired }}</strong></div>
+            <div class="expiry-status-card expiring-today"><span>Expiring Today</span><strong>{{ report_data.leftover.expiry_counts.expiring_today }}</strong></div>
+            <div class="expiry-status-card expiring-soon"><span>Expiring Soon</span><strong>{{ report_data.leftover.expiry_counts.expiring_soon }}</strong></div>
+        </div>
+        {% if report_data.leftover.items %}
+            <div class="table-responsive mt-4">
+                <table class="table report-table">
+                    <thead><tr><th>Food</th><th>Quantity</th><th>Stored</th><th>Use by</th><th>Status</th><th>Expiry</th></tr></thead>
+                    <tbody>
+                        {% for item in report_data.leftover.items %}
+                            <tr><td>{{ item.food_name }}</td><td>{{ item.quantity|floatformat:2 }} {{ item.unit }}</td><td>{{ item.stored_date|date:"M d, Y" }}</td><td>{{ item.use_by_date|date:"M d, Y"|default:"—" }}</td><td>{{ item.get_status_display }}</td><td><span class="badge expiry-badge {{ item.expiry_status_key }}">{{ item.expiry_status }}</span></td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="report-empty-state mt-3">No leftovers were stored in this date range.</p>
+        {% endif %}
+    </section>
+
+    <section class="report-panel">
+        <div class="report-panel-heading">
+            <div><h3>Grocery Activity</h3><p>Lists are counted by creation date; items are counted by added date. Purchase status is current because grocery items have no purchase timestamp.</p></div>
+        </div>
+        <div class="report-metrics-grid">
+            <div><span>Lists created</span><strong>{{ report_data.grocery.list_count }}</strong></div>
+            <div><span>Items added</span><strong>{{ report_data.grocery.item_count }}</strong></div>
+            <div><span>Purchased</span><strong>{{ report_data.grocery.purchased_count }}</strong></div>
+            <div><span>Pending</span><strong>{{ report_data.grocery.pending_count }}</strong></div>
+            <div><span>Completion</span><strong>{{ report_data.grocery.completion_percentage }}%</strong></div>
+        </div>
+        {% if report_data.grocery.items %}
+            <div class="table-responsive mt-4">
+                <table class="table report-table">
+                    <thead><tr><th>Grocery list</th><th>Item</th><th>Quantity</th><th>Added</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for item in report_data.grocery.items %}
+                            <tr><td>{{ item.grocery_list.title }}</td><td>{{ item.ingredient.name }}</td><td>{{ item.quantity|floatformat:2 }} {{ item.unit }}</td><td>{{ item.added_at|date:"M d, Y" }}</td><td>{% if item.is_purchased %}<span class="badge text-bg-success">Purchased</span>{% else %}<span class="badge text-bg-secondary">Pending</span>{% endif %}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="report-empty-state mt-3">No grocery items were added in this date range.</p>
+        {% endif %}
+        <p class="report-disclaimer mb-0">GroceryItem has an optional estimated unit price, but grocery estimates are not included in budget expense totals.</p>
+    </section>
+{% elif date_form.is_bound %}
+    <div class="alert alert-warning" role="status">Correct the date range above to view reports.</div>
+{% endif %}
+{% endblock %}

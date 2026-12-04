@@ -1,0 +1,160 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}{{ grocery_list.title }} | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block grocery_nav_class %}active{% endblock %}
+{% block page_title %}{{ grocery_list.title }}{% endblock %}
+{% block page_subtitle %}Track what you still need and what is already in your cart.{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-primary-button" href="{% url 'grocery_item_create' grocery_list.pk %}">+ Add item</a>
+    <a class="btn recipe-danger-outline" href="{% url 'grocery_list_delete' grocery_list.pk %}">Delete list</a>
+{% endblock %}
+
+{% block content %}
+    <a class="grocery-back-link" href="{% url 'grocery_dashboard' %}">← All grocery lists</a>
+
+    <section class="row g-3 grocery-summary grocery-list-summary">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="grocery-stat-card"><span aria-hidden="true">🛒</span><div><p>Total items</p><strong>{{ total_items }}</strong></div></div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="grocery-stat-card"><span aria-hidden="true">✓</span><div><p>Purchased</p><strong>{{ purchased_count }}</strong></div></div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="grocery-stat-card grocery-pending-stat"><span aria-hidden="true">⏳</span><div><p>Pending</p><strong>{{ pending_count }}</strong></div></div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="grocery-stat-card grocery-estimated-stat">
+                <span aria-hidden="true">≈</span>
+                <div>
+                    <p>Estimated total</p>
+                    <strong>{{ estimated_grocery_cost|floatformat:2 }}</strong>
+                    <small>Excludes {{ unpriced_item_count }} item{{ unpriced_item_count|pluralize }} without a price</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="grocery-items-section">
+        <div class="grocery-items-heading">
+            <div>
+                <h3>Items</h3>
+                <p>Mark an item purchased when it is in your cart.</p>
+            </div>
+            <div class="grocery-purchase-actions">
+                {% if recordable_purchase_count %}
+                    <a class="btn recipe-primary-button" href="{% url 'purchase_create' grocery_list.pk %}">
+                        Record Purchase ({{ recordable_purchase_count }})
+                    </a>
+                    <small>Enter actual prices for purchased items not yet recorded.</small>
+                {% endif %}
+                <form method="post" action="{% url 'grocery_transfer_purchased' grocery_list.pk %}" class="grocery-transfer-form">
+                    {% csrf_token %}
+                    <button class="btn grocery-transfer-button" type="submit" {% if not purchased_count %}disabled{% endif %}>
+                        Transfer purchased items to Pantry{% if purchased_count %} ({{ purchased_count }}){% endif %}
+                    </button>
+                    {% if purchased_count %}
+                        <small>Transferred items are removed from this list to prevent repeat transfers.</small>
+                    {% else %}
+                        <small>Mark an item as purchased to enable transfer.</small>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+
+        <form class="grocery-filters" method="get" action="{% url 'grocery_list_detail' grocery_list.pk %}">
+            <div class="grocery-search-field">
+                <label class="visually-hidden" for="grocery-item-search">Search ingredients</label>
+                <input id="grocery-item-search" class="form-control" type="search" name="q" value="{{ search_query }}" placeholder="Search ingredients">
+            </div>
+            <div class="grocery-filter-field">
+                <label class="visually-hidden" for="grocery-category">Filter by category</label>
+                <select id="grocery-category" class="form-select" name="category">
+                    <option value="">All categories</option>
+                    {% for category in categories %}
+                        <option value="{{ category }}" {% if category == selected_category %}selected{% endif %}>{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="grocery-filter-field">
+                <label class="visually-hidden" for="grocery-status">Filter by purchase status</label>
+                <select id="grocery-status" class="form-select" name="status">
+                    <option value="">All statuses</option>
+                    <option value="pending" {% if selected_status == "pending" %}selected{% endif %}>Pending</option>
+                    <option value="purchased" {% if selected_status == "purchased" %}selected{% endif %}>Purchased</option>
+                </select>
+            </div>
+            <button class="btn recipe-outline-button" type="submit">Filter</button>
+            {% if search_query or selected_category or selected_status %}
+                <a class="grocery-clear-filter" href="{% url 'grocery_list_detail' grocery_list.pk %}">Clear</a>
+            {% endif %}
+        </form>
+
+        {% if items %}
+            <div class="table-responsive grocery-table-wrap">
+                <table class="table align-middle grocery-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Purchased</th>
+                            <th scope="col">Ingredient</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col">Estimated unit price</th>
+                            <th scope="col">Estimated item total</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            <tr class="{% if item.is_purchased %}grocery-row-purchased{% endif %}">
+                                <td>
+                                    <form method="post" action="{% url 'grocery_item_purchase' grocery_list.pk item.pk %}" class="grocery-purchase-form">
+                                        {% csrf_token %}
+                                        <input class="form-check-input" type="checkbox" name="is_purchased" value="on" id="purchased-{{ item.pk }}" {% if item.is_purchased %}checked{% endif %} aria-label="Mark {{ item.ingredient.name }} purchased">
+                                        <label class="visually-hidden" for="purchased-{{ item.pk }}">Purchased</label>
+                                        <button class="btn grocery-status-button" type="submit">Update</button>
+                                    </form>
+                                </td>
+                                <td class="grocery-item-name">{{ item.ingredient.name }}</td>
+                                <td>{% if item.ingredient.category %}{{ item.ingredient.category }}{% else %}<span class="grocery-muted">Uncategorized</span>{% endif %}</td>
+                                <td><strong>{{ item.quantity|floatformat:"-2" }} {{ item.unit }}</strong></td>
+                                <td>
+                                    {% if item.estimated_unit_price is not None %}
+                                        {{ item.estimated_unit_price|floatformat:2 }} / {{ item.unit }}
+                                    {% else %}
+                                        <span class="grocery-muted">Not estimated</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.estimated_total is not None %}
+                                        {{ item.estimated_total|floatformat:2 }}
+                                    {% else %}
+                                        <span class="grocery-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td class="grocery-row-actions">
+                                    <a href="{% url 'grocery_item_edit' grocery_list.pk item.pk %}">Edit</a>
+                                    <a class="grocery-delete-link" href="{% url 'grocery_item_delete' grocery_list.pk item.pk %}">Delete</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% elif search_query or selected_category or selected_status %}
+            <div class="grocery-empty-state">
+                <span aria-hidden="true">🔎</span>
+                <h4>No matching items</h4>
+                <p>Change or clear the filters to see other items in this list.</p>
+                <a class="btn recipe-outline-button" href="{% url 'grocery_list_detail' grocery_list.pk %}">Clear filters</a>
+            </div>
+        {% else %}
+            <div class="grocery-empty-state">
+                <span aria-hidden="true">🥦</span>
+                <h4>This list is empty</h4>
+                <p>Add ingredients you need for your next shopping trip.</p>
+                <a class="btn recipe-primary-button" href="{% url 'grocery_item_create' grocery_list.pk %}">Add first item</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

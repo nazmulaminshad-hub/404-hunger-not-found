@@ -1,0 +1,28 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}My Profile | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block profile_nav_class %}active{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block page_subtitle %}Update your name, email, and address.{% endblock %}
+
+{% block content %}
+    <form method="post" class="family-form-card">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="row g-3">
+            {% for field in form %}
+                <div class="{% if field.name == 'address' %}col-12{% else %}col-12 col-md-6{% endif %}">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<div class="recipe-field-errors">{{ field.errors }}</div>{% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="family-form-actions">
+            <button class="btn recipe-primary-button" type="submit">Save profile</button>
+        </div>
+    </form>
+{% endblock %}

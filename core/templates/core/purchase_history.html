@@ -1,0 +1,52 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Purchase History | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block grocery_nav_class %}{% endblock %}
+{% block purchase_nav_class %}active{% endblock %}
+{% block page_title %}Purchase History{% endblock %}
+{% block page_subtitle %}Review purchases you have recorded.{% endblock %}
+
+{% block content %}
+    <section class="report-panel">
+        <div class="report-panel-heading">
+            <div>
+                <h3>Your purchases</h3>
+                <p>Actual totals and item snapshots are kept even after grocery items are transferred to Pantry.</p>
+            </div>
+        </div>
+        {% if purchases %}
+            <div class="table-responsive">
+                <table class="table align-middle report-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Purchase date &amp; time</th>
+                            <th scope="col">Items</th>
+                            <th scope="col">Payment method</th>
+                            <th scope="col" class="text-end">Final total</th>
+                            <th scope="col"><span class="visually-hidden">Details</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for purchase in purchases %}
+                            <tr>
+                                <td>{{ purchase.purchase_date|date:"M j, Y, g:i a" }}</td>
+                                <td>{{ purchase.item_count }}</td>
+                                <td>{{ purchase.payment_method }}</td>
+                                <td class="text-end">{{ purchase.final_total|floatformat:2 }}</td>
+                                <td class="text-end"><a href="{% url 'purchase_detail' purchase.pk %}">View details</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="grocery-empty-state">
+                <span aria-hidden="true">🧾</span>
+                <h4>No purchases recorded</h4>
+                <p>Mark grocery items as purchased, then record a purchase from the grocery list.</p>
+                <a class="btn recipe-primary-button" href="{% url 'grocery_dashboard' %}">Open grocery lists</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

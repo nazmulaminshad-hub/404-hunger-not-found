@@ -1,0 +1,39 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}{{ page_heading }} | Budget Tracking{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block budget_nav_class %}active{% endblock %}
+{% block page_title %}{{ page_heading }}{% endblock %}
+{% block page_subtitle %}{{ budget.title }} · {{ budget.month }}/{{ budget.year }}{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-outline-button" href="{% url 'budget_detail' budget.pk %}">Back to budget</a>
+{% endblock %}
+
+{% block content %}
+    <form method="post" class="budget-editor">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        <section class="recipe-editor-section budget-form-card">
+            <div class="recipe-section-heading">
+                <span aria-hidden="true">🧾</span>
+                <div>
+                    <h2>Expense details</h2>
+                    <p>Expense date must fall within {{ budget.month }}/{{ budget.year }}.</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                {% for field in form %}
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="recipe-field-errors">{{ field.errors }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="budget-form-actions">
+                <button class="btn recipe-primary-button" type="submit">{{ submit_label }}</button>
+                <a class="btn recipe-cancel-button" href="{% url 'budget_detail' budget.pk %}">Cancel</a>
+            </div>
+        </section>
+    </form>
+{% endblock %}

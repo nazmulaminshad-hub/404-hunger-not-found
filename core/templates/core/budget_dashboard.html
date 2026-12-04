@@ -1,0 +1,216 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Budget Tracking | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block budget_nav_class %}active{% endblock %}
+{% block page_title %}Budget Tracking{% endblock %}
+{% block page_subtitle %}Plan monthly spending and keep expenses in view.{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-primary-button" href="{% url 'budget_create' %}">+ Create monthly budget</a>
+{% endblock %}
+
+{% block content %}
+    <section class="budget-period-panel">
+        <div>
+            <p class="pantry-kicker">SELECTED PERIOD</p>
+            <h3>{{ selected_month_name }} {{ selected_year }}</h3>
+        </div>
+        <form class="budget-period-form" method="get" action="{% url 'budget_dashboard' %}">
+            <div>
+                <label class="form-label" for="{{ period_form.month.id_for_label }}">Month</label>
+                {{ period_form.month }}
+                {% if period_form.month.errors %}<div class="recipe-field-errors">{{ period_form.month.errors }}</div>{% endif %}
+            </div>
+            <div>
+                <label class="form-label" for="{{ period_form.year.id_for_label }}">Year</label>
+                {{ period_form.year }}
+                {% if period_form.year.errors %}<div class="recipe-field-errors">{{ period_form.year.errors }}</div>{% endif %}
+            </div>
+            <button class="btn recipe-outline-button" type="submit">View period</button>
+        </form>
+    </section>
+
+    {% if budget %}
+        {% if budget_metrics.over_budget %}
+            <div class="alert alert-danger budget-over-warning" role="alert">
+                <strong>Over budget.</strong>
+                Expenses exceed this budget by {{ budget_metrics.over_budget_amount|floatformat:2 }}.
+                Review your spending or update the budget.
+            </div>
+        {% endif %}
+
+        <section class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 budget-summary">
+            <div class="col">
+                <div class="budget-stat-card">
+                    <span>Total Monthly Budget</span>
+                    <strong>{{ budget_metrics.total_budget|floatformat:2 }}</strong>
+                </div>
+            </div>
+            <div class="col">
+                <div class="budget-stat-card">
+                    <span>Total Expenses</span>
+                    <strong>{{ budget_metrics.total_spent|floatformat:2 }}</strong>
+                </div>
+            </div>
+            <div class="col">
+                <div class="budget-stat-card {% if budget_metrics.remaining_balance < 0 %}budget-stat-negative{% endif %}">
+                    <span>Remaining Balance</span>
+                    <strong>{{ budget_metrics.remaining_balance|floatformat:2 }}</strong>
+                </div>
+            </div>
+            <div class="col">
+                <div class="budget-stat-card">
+                    <span>Budget Used</span>
+                    <strong>{{ budget_metrics.usage_percentage|floatformat:1 }}%</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="budget-action-row">
+            <div>
+                <h3>{{ budget.title }}</h3>
+                <p>{{ selected_month_name }} {{ selected_year }} budget</p>
+            </div>
+            <div class="budget-actions">
+                <a class="btn recipe-outline-button" href="{% url 'budget_detail' budget.pk %}">Budget details</a>
+                <a class="btn recipe-outline-button" href="{% url 'budget_edit' budget.pk %}">Edit budget</a>
+                <a class="btn budget-delete-link" href="{% url 'budget_delete' budget.pk %}">Delete budget</a>
+            </div>
+        </section>
+
+        <section class="row g-3 budget-chart-grid">
+            <div class="col-12 col-xl-7">
+                <div class="budget-panel h-100">
+                    <div class="budget-panel-heading">
+                        <div>
+                            <p class="pantry-kicker">MONTHLY ACTIVITY</p>
+                            <h3>Expenses by day</h3>
+                        </div>
+                    </div>
+                    {% if monthly_chart %}
+                        <div class="budget-daily-chart" role="img" aria-label="Daily expense totals for {{ selected_month_name }} {{ selected_year }}">
+                            {% for row in monthly_chart %}
+                                <div class="budget-chart-row">
+                                    <span class="budget-chart-label">{{ row.label }}</span>
+                                    <div class="budget-chart-track"><span style="width: {{ row.width_percent }}%"></span></div>
+                                    <strong>{{ row.total|floatformat:2 }}</strong>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="budget-empty-note">Add expenses to see monthly activity here.</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-12 col-xl-5">
+                <div class="budget-panel h-100">
+                    <div class="budget-panel-heading">
+                        <div>
+                            <p class="pantry-kicker">BUDGET COMPARISON</p>
+                            <h3>Budget vs. spending</h3>
+                        </div>
+                    </div>
+                    <div class="budget-comparison-chart" role="img" aria-label="Budget compared with total spending">
+                        {% for bar in comparison_chart %}
+                            <div class="budget-comparison-row">
+                                <div class="budget-comparison-label">
+                                    <span>{{ bar.label }}</span>
+                                    <strong>{{ bar.amount|floatformat:2 }}</strong>
+                                </div>
+                                <div class="budget-comparison-track">
+                                    <span class="budget-comparison-bar budget-comparison-{{ bar.label|lower }}" style="width: {{ bar.width_percent }}%"></span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="budget-chart-legend">
+                        <span><i class="budget-legend-budget"></i> Budget</span>
+                        <span><i class="budget-legend-spent"></i> Spent</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="budget-panel budget-recent-panel">
+            <div class="budget-panel-heading">
+                <div>
+                    <p class="pantry-kicker">LATEST ACTIVITY</p>
+                    <h3>Recent expenses</h3>
+                </div>
+                <a class="budget-text-link" href="{% url 'budget_detail' budget.pk %}">View expense history</a>
+            </div>
+            {% if recent_expenses %}
+                <div class="table-responsive budget-table-wrap">
+                    <table class="table align-middle budget-table">
+                        <thead><tr><th>Description</th><th>Date</th><th class="text-end">Amount</th></tr></thead>
+                        <tbody>
+                            {% for expense in recent_expenses %}
+                                <tr>
+                                    <td>{{ expense.description }}</td>
+                                    <td>{{ expense.expense_date|date:"M j, Y" }}</td>
+                                    <td class="text-end">{{ expense.amount|floatformat:2 }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="budget-empty-note">No expenses recorded for this budget yet.</p>
+            {% endif %}
+        </section>
+    {% else %}
+        <section class="budget-empty-state">
+            <span aria-hidden="true">💰</span>
+            <h3>No budget for {{ selected_month_name }} {{ selected_year }}</h3>
+            <p>Create a monthly budget to track spending and see your remaining balance.</p>
+            <a class="btn recipe-primary-button" href="{% url 'budget_create' %}?month={{ selected_month }}&year={{ selected_year }}">Create this month's budget</a>
+        </section>
+    {% endif %}
+
+    <section class="budget-panel budget-yearly-panel">
+        <div class="budget-panel-heading">
+            <div>
+                <p class="pantry-kicker">YEARLY OVERVIEW</p>
+                <h3>{{ selected_year }} summary</h3>
+            </div>
+        </div>
+        <div class="row g-3">
+            <div class="col-12 col-sm-4">
+                <div class="budget-yearly-value"><span>Annual budget</span><strong>{{ yearly_budget_total|floatformat:2 }}</strong></div>
+            </div>
+            <div class="col-12 col-sm-4">
+                <div class="budget-yearly-value"><span>Annual expenses</span><strong>{{ yearly_expense_total|floatformat:2 }}</strong></div>
+            </div>
+            <div class="col-12 col-sm-4">
+                <div class="budget-yearly-value"><span>Annual balance</span><strong>{{ yearly_remaining_balance|floatformat:2 }}</strong></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="budget-panel budget-history-panel">
+        <div class="budget-panel-heading">
+            <div>
+                <p class="pantry-kicker">YOUR BUDGETS</p>
+                <h3>Budget history</h3>
+            </div>
+        </div>
+        {% if budgets %}
+            <div class="table-responsive budget-table-wrap">
+                <table class="table align-middle budget-table">
+                    <thead><tr><th>Period</th><th>Budget</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>
+                        {% for item in budgets %}
+                            <tr>
+                                <td><a class="budget-text-link" href="{% url 'budget_detail' item.pk %}">{{ item.month }}/{{ item.year }} · {{ item.title }}</a></td>
+                                <td>{{ item.title }}</td>
+                                <td class="text-end">{{ item.total_amount|floatformat:2 }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="budget-empty-note">You have not created any budgets yet.</p>
+        {% endif %}
+    </section>
+{% endblock %}

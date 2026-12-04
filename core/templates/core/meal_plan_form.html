@@ -1,0 +1,48 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}{{ page_heading }} | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block meal_planning_nav_class %}active{% endblock %}
+{% block page_title %}{{ page_heading }}{% endblock %}
+{% block page_subtitle %}Choose a recipe, date, meal, and serving count.{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-outline-button" href="{% url 'meal_plan_week' %}">Back to week</a>
+{% endblock %}
+
+{% block content %}
+    <form method="post" class="meal-plan-editor">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% if not has_recipes %}
+            <div class="alert alert-info" role="status">
+                There are no recipes to plan yet. Ask a site administrator to add one.
+            </div>
+        {% endif %}
+
+        <section class="recipe-editor-section meal-plan-form-card">
+            <div class="recipe-section-heading">
+                <span aria-hidden="true">📅</span>
+                <div>
+                    <h2>Meal details</h2>
+                    <p>A date can have one entry for each meal type.</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                {% for field in form %}
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}<div class="recipe-field-errors">{{ field.errors }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="meal-plan-actions">
+                <button class="btn recipe-primary-button" type="submit">{{ submit_label }}</button>
+                <a class="btn recipe-cancel-button" href="{% url 'meal_plan_week' %}">Cancel</a>
+            </div>
+        </section>
+    </form>
+{% endblock %}

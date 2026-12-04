@@ -1,0 +1,43 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}{{ page_heading }} | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block leftover_nav_class %}active{% endblock %}
+{% block page_title %}{{ page_heading }}{% endblock %}
+{% block page_subtitle %}Record what was stored and when it should be used.{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-outline-button" href="{% url 'leftover_dashboard' %}">Back to leftovers</a>
+{% endblock %}
+
+{% block content %}
+    <form method="post" class="leftover-editor">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <section class="recipe-editor-section leftover-form-card">
+            <div class="recipe-section-heading">
+                <span aria-hidden="true">🍲</span>
+                <div>
+                    <h2>Leftover details</h2>
+                    <p>Use-by date is optional. If provided, it cannot be earlier than the stored date.</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                {% for field in form %}
+                    <div class="{% if field.name == 'notes' %}col-12{% else %}col-12 col-md-6{% endif %}">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                        {% if field.errors %}<div class="recipe-field-errors">{{ field.errors }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="leftover-form-actions">
+                <button class="btn recipe-primary-button" type="submit">{{ submit_label }}</button>
+                <a class="btn recipe-cancel-button" href="{% url 'leftover_dashboard' %}">Cancel</a>
+            </div>
+        </section>
+    </form>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "core/recipe_base.html" %}
+{% load static %}
+
+{% block title %}{{ page_heading }} | 404 Hunger Not Found{% endblock %}
+{% block page_title %}{{ page_heading }}{% endblock %}
+{% block page_subtitle %}Add the details and ingredients for your meal.{% endblock %}
+
+{% block content %}
+    <a class="recipe-back-link" href="{% if recipe %}{% url 'recipe_detail' recipe.pk %}{% else %}{% url 'recipe_list' %}{% endif %}">← Cancel and return</a>
+    <form method="post" class="recipe-editor">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <section class="recipe-editor-section">
+            <div class="recipe-section-heading">
+                <span aria-hidden="true">📋</span>
+                <h2>Recipe details</h2>
+            </div>
+            <div class="row g-3">
+                {% for field in form %}
+                    <div class="{% if field.name == 'description' or field.name == 'instructions' %}col-12{% else %}col-md-6{% endif %}">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                        {% if field.errors %}<div class="recipe-field-errors">{{ field.errors }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="recipe-editor-section">
+            <div class="recipe-section-heading">
+                <span aria-hidden="true">🥬</span>
+                <div>
+                    <h2>Ingredients</h2>
+                    <p>Add each ingredient with its quantity and unit.</p>
+                </div>
+            </div>
+
+            {{ ingredient_formset.management_form }}
+            {% if ingredient_formset.non_form_errors %}
+                <div class="alert alert-danger" role="alert">{{ ingredient_formset.non_form_errors }}</div>
+            {% endif %}
+            <div class="recipe-ingredient-forms" data-formset-container>
+                {% for ingredient_form in ingredient_formset %}
+                    {% include "core/partials/recipe_ingredient_fields.html" with ingredient_form=ingredient_form %}
+                {% endfor %}
+            </div>
+            <template id="empty-ingredient-form">
+                {% include "core/partials/recipe_ingredient_fields.html" with ingredient_form=ingredient_formset.empty_form %}
+            </template>
+            <button class="btn recipe-outline-button recipe-add-ingredient" type="button" data-add-ingredient>+ Add ingredient</button>
+        </section>
+
+        <div class="recipe-form-actions">
+            <button class="btn recipe-primary-button" type="submit">{{ submit_label }}</button>
+            <a class="btn recipe-cancel-button" href="{% if recipe %}{% url 'recipe_detail' recipe.pk %}{% else %}{% url 'recipe_list' %}{% endif %}">Cancel</a>
+        </div>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'core/js/recipe_form.js' %}" defer></script>
+{% endblock %}

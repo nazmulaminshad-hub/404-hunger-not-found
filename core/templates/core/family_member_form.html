@@ -1,0 +1,33 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}{{ page_heading }} | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block family_nav_class %}active{% endblock %}
+{% block page_title %}{{ page_heading }}{% endblock %}
+{% block page_subtitle %}Enter the household member's details.{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-outline-button" href="{% if family_member %}{% url 'family_member_detail' family_member.pk %}{% else %}{% url 'family_dashboard' %}{% endif %}">Cancel</a>
+{% endblock %}
+
+{% block content %}
+    <form method="post" class="family-form-card">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="row g-3">
+            {% for field in form %}
+                <div class="col-12 col-md-6">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                    {% if field.errors %}<div class="recipe-field-errors">{{ field.errors }}</div>{% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="family-form-actions">
+            <button class="btn recipe-primary-button" type="submit">{{ submit_label }}</button>
+            <a class="btn recipe-cancel-button" href="{% if family_member %}{% url 'family_member_detail' family_member.pk %}{% else %}{% url 'family_dashboard' %}{% endif %}">Cancel</a>
+        </div>
+    </form>
+{% endblock %}

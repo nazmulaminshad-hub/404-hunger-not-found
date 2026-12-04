@@ -1,0 +1,48 @@
+{% extends "core/recipe_base.html" %}
+{% load static %}
+
+{% block title %}{{ page_heading }} | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block pantry_nav_class %}active{% endblock %}
+{% block page_title %}{{ page_heading }}{% endblock %}
+{% block page_subtitle %}Record the ingredient and the stock you currently have.{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-outline-button" href="{% url 'pantry_dashboard' %}">Back to pantry</a>
+{% endblock %}
+
+{% block content %}
+    <form method="post" class="pantry-item-editor">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <section class="recipe-editor-section pantry-form-card">
+            <div class="recipe-section-heading">
+                <span aria-hidden="true">🧺</span>
+                <div>
+                    <h2>Pantry item details</h2>
+                    <p>Select an ingredient already in the system or add a new shared ingredient.</p>
+                </div>
+            </div>
+            <div class="row g-3">
+                {% for field in form %}
+                    <div class="{% if field.name == 'ingredient' %}col-12{% else %}col-12 col-md-6{% endif %}">
+                        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                        {% if field.errors %}<div class="recipe-field-errors">{{ field.errors }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="pantry-form-actions">
+                <button class="btn recipe-primary-button" type="submit">{{ submit_label }}</button>
+                <a class="btn recipe-cancel-button" href="{% url 'pantry_dashboard' %}">Cancel</a>
+            </div>
+        </section>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{% static 'core/js/pantry_form.js' %}" defer></script>
+{% endblock %}

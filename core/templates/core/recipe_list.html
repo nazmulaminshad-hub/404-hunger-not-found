@@ -1,0 +1,69 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Recipes | 404 Hunger Not Found{% endblock %}
+{% block page_title %}Recipe Management{% endblock %}
+{% block page_subtitle %}Browse recipes for your meal plans; catalog changes are staff-managed.{% endblock %}
+
+{% block header_actions %}
+    {% if perms.core.add_recipe %}
+        <a class="btn recipe-primary-button" href="{% url 'recipe_create' %}">+ Add recipe</a>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <section class="recipe-toolbar">
+        <form class="recipe-search" method="get" action="{% url 'recipe_list' %}" role="search">
+            <label class="visually-hidden" for="recipe-search">Search recipes by title</label>
+            <input id="recipe-search" class="form-control" type="search" name="q" value="{{ search_query }}" placeholder="Search recipes by title">
+            <button class="btn recipe-outline-button" type="submit">Search</button>
+            {% if search_query %}
+                <a class="recipe-clear-search" href="{% url 'recipe_list' %}">Clear</a>
+            {% endif %}
+        </form>
+        <p class="recipe-count">{{ recipes|length }} recipe{{ recipes|length|pluralize }}</p>
+    </section>
+
+    {% if recipes %}
+        <div class="row g-4">
+            {% for recipe in recipes %}
+                <div class="col-md-6 col-xl-4">
+                    <article class="recipe-card">
+                        <div class="recipe-card-accent" aria-hidden="true">🍽️</div>
+                        <div class="recipe-card-body">
+                            <h3><a href="{% url 'recipe_detail' recipe.pk %}">{{ recipe.title }}</a></h3>
+                            <p class="recipe-card-description">
+                                {% if recipe.description %}
+                                    {{ recipe.description|truncatewords:22 }}
+                                {% else %}
+                                    A tasty idea for your meal plan.
+                                {% endif %}
+                            </p>
+                            <div class="recipe-meta">
+                                <span>⏱ {{ recipe.preparation_time }} min prep</span>
+                                <span>🔥 {{ recipe.cooking_time }} min cook</span>
+                                <span>🍴 {{ recipe.servings }} serving{{ recipe.servings|pluralize }}</span>
+                            </div>
+                            <a class="recipe-card-link" href="{% url 'recipe_detail' recipe.pk %}">View recipe <span aria-hidden="true">→</span></a>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    {% elif search_query %}
+        <div class="recipe-empty-state">
+            <span aria-hidden="true">🔎</span>
+            <h3>No matching recipes</h3>
+            <p>Try another title or clear your search to see all recipes.</p>
+            <a class="btn recipe-outline-button" href="{% url 'recipe_list' %}">Show all recipes</a>
+        </div>
+    {% else %}
+        <div class="recipe-empty-state">
+            <span aria-hidden="true">🥕</span>
+            <h3>No recipes are available yet</h3>
+            <p>Ask a site administrator to add recipes to the shared catalog.</p>
+            {% if perms.core.add_recipe %}
+                <a class="btn recipe-primary-button" href="{% url 'recipe_create' %}">Add your first recipe</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

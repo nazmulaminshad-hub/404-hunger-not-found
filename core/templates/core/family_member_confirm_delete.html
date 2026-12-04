@@ -1,0 +1,20 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Delete family member | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block family_nav_class %}active{% endblock %}
+{% block page_title %}Delete family member{% endblock %}
+{% block page_subtitle %}Confirm removal from your household profile.{% endblock %}
+
+{% block content %}
+    <section class="family-delete-card">
+        <div class="family-empty-icon" aria-hidden="true">!</div>
+        <h3>Delete {{ family_member.name }}?</h3>
+        <p>This also deletes the food preferences recorded for this family member.</p>
+        <form method="post" class="family-form-actions">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">Delete family member</button>
+            <a class="btn recipe-cancel-button" href="{% url 'family_member_detail' family_member.pk %}">Cancel</a>
+        </form>
+    </section>
+{% endblock %}

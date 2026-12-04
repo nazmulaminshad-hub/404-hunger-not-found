@@ -1,0 +1,92 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}{{ budget.title }} | Budget Tracking{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block budget_nav_class %}active{% endblock %}
+{% block page_title %}{{ budget.title }}{% endblock %}
+{% block page_subtitle %}{{ budget.month }}/{{ budget.year }} budget and expense history.{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-primary-button" href="{% url 'budget_expense_create' budget.pk %}">+ Add expense</a>
+{% endblock %}
+
+{% block content %}
+    {% if metrics.over_budget %}
+        <div class="alert alert-danger budget-over-warning" role="alert">
+            <strong>Over budget.</strong> Spending exceeds the budget by {{ metrics.over_budget_amount|floatformat:2 }}.
+        </div>
+    {% endif %}
+
+    <section class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 budget-summary">
+        <div class="col"><div class="budget-stat-card"><span>Total Budget</span><strong>{{ metrics.total_budget|floatformat:2 }}</strong></div></div>
+        <div class="col"><div class="budget-stat-card"><span>Total Expenses</span><strong>{{ metrics.total_spent|floatformat:2 }}</strong></div></div>
+        <div class="col"><div class="budget-stat-card {% if metrics.remaining_balance < 0 %}budget-stat-negative{% endif %}"><span>Remaining Balance</span><strong>{{ metrics.remaining_balance|floatformat:2 }}</strong></div></div>
+        <div class="col"><div class="budget-stat-card"><span>Budget Used</span><strong>{{ metrics.usage_percentage|floatformat:1 }}%</strong></div></div>
+    </section>
+
+    <section class="budget-action-row">
+        <div>
+            <h3>{{ budget.month }}/{{ budget.year }}</h3>
+            <p>Expenses must be dated within this budget period.</p>
+        </div>
+        <div class="budget-actions">
+            <a class="btn recipe-outline-button" href="{% url 'budget_dashboard' %}?month={{ budget.month }}&year={{ budget.year }}">Back to dashboard</a>
+            <a class="btn recipe-outline-button" href="{% url 'budget_edit' budget.pk %}">Edit budget</a>
+            <a class="btn budget-delete-link" href="{% url 'budget_delete' budget.pk %}">Delete budget</a>
+        </div>
+    </section>
+
+    <section class="budget-panel budget-history-panel">
+        <div class="budget-panel-heading">
+            <div>
+                <p class="pantry-kicker">EXPENSE HISTORY</p>
+                <h3>Expenses</h3>
+            </div>
+        </div>
+        <form class="budget-expense-filters" method="get" action="{% url 'budget_detail' budget.pk %}">
+            <div>
+                <label class="form-label" for="{{ filter_form.search.id_for_label }}">Description</label>
+                {{ filter_form.search }}
+                {% if filter_form.search.errors %}<div class="recipe-field-errors">{{ filter_form.search.errors }}</div>{% endif %}
+            </div>
+            <div>
+                <label class="form-label" for="{{ filter_form.expense_date.id_for_label }}">Date</label>
+                {{ filter_form.expense_date }}
+                {% if filter_form.expense_date.errors %}<div class="recipe-field-errors">{{ filter_form.expense_date.errors }}</div>{% endif %}
+            </div>
+            <button class="btn recipe-outline-button" type="submit">Filter expenses</button>
+            {% if has_filters %}<a class="budget-clear-filter" href="{% url 'budget_detail' budget.pk %}">Clear</a>{% endif %}
+        </form>
+
+        {% if expenses %}
+            <div class="table-responsive budget-table-wrap">
+                <table class="table align-middle budget-table">
+                    <thead><tr><th>Description</th><th>Date</th><th class="text-end">Amount</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                        {% for expense in expenses %}
+                            <tr>
+                                <td>{{ expense.description }}</td>
+                                <td>{{ expense.expense_date|date:"M j, Y" }}</td>
+                                <td class="text-end">{{ expense.amount|floatformat:2 }}</td>
+                                <td class="budget-row-actions">
+                                    <a href="{% url 'budget_expense_edit' budget.pk expense.pk %}">Edit</a>
+                                    <a class="budget-delete-link" href="{% url 'budget_expense_delete' budget.pk expense.pk %}">Delete</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% elif has_filters %}
+            <div class="budget-empty-state budget-empty-compact">
+                <h4>No matching expenses</h4>
+                <p>Try a different search or date.</p>
+            </div>
+        {% else %}
+            <div class="budget-empty-state budget-empty-compact">
+                <h4>No expenses recorded</h4>
+                <p>Add an expense to start tracking this budget.</p>
+                <a class="btn recipe-primary-button" href="{% url 'budget_expense_create' budget.pk %}">Add first expense</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

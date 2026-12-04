@@ -1,0 +1,99 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Leftovers | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block leftover_nav_class %}active{% endblock %}
+{% block page_title %}Leftover Management{% endblock %}
+{% block page_subtitle %}Keep stored food visible, safe, and ready to use.{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-primary-button" href="{% url 'leftover_create' %}">+ Add leftover</a>
+{% endblock %}
+
+{% block content %}
+    <section class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3 leftover-summary" aria-label="Leftover summary">
+        {% for summary in summary_counts %}
+            <div class="col">
+                <div class="leftover-stat-card leftover-stat-{{ summary.key }}">
+                    <span class="leftover-stat-label">{{ summary.label }}</span>
+                    <strong>{{ summary.count }}</strong>
+                </div>
+            </div>
+        {% endfor %}
+    </section>
+
+    <section class="leftover-inventory-section" aria-labelledby="leftover-inventory-heading">
+        <div class="leftover-section-heading">
+            <div>
+                <p class="pantry-kicker">SAVED FOOD</p>
+                <h3 id="leftover-inventory-heading">Your leftovers</h3>
+            </div>
+        </div>
+
+        <form class="leftover-filters" method="get" action="{% url 'leftover_dashboard' %}">
+            <div class="leftover-search-field">
+                <label class="form-label" for="{{ filter_form.search.id_for_label }}">Food name</label>
+                {{ filter_form.search }}
+                {% if filter_form.search.errors %}<div class="recipe-field-errors">{{ filter_form.search.errors }}</div>{% endif %}
+            </div>
+            <div class="leftover-status-field">
+                <label class="form-label" for="{{ filter_form.status.id_for_label }}">Filter by</label>
+                {{ filter_form.status }}
+                {% if filter_form.status.errors %}<div class="recipe-field-errors">{{ filter_form.status.errors }}</div>{% endif %}
+            </div>
+            <button class="btn recipe-outline-button" type="submit">Apply filters</button>
+            {% if has_filters %}
+                <a class="leftover-clear-filter" href="{% url 'leftover_dashboard' %}">Clear</a>
+            {% endif %}
+        </form>
+
+        {% if leftovers %}
+            <div class="table-responsive leftover-table-wrap">
+                <table class="table align-middle leftover-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Food</th>
+                            <th scope="col">Recipe</th>
+                            <th scope="col">Quantity</th>
+                            <th scope="col">Stored</th>
+                            <th scope="col">Use by</th>
+                            <th scope="col">Expiry status</th>
+                            <th scope="col">Food status</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in leftovers %}
+                            <tr>
+                                <td class="leftover-food-name">{{ item.food_name }}</td>
+                                <td>{% if item.recipe %}{{ item.recipe.title }}{% else %}<span class="pantry-muted">—</span>{% endif %}</td>
+                                <td>{{ item.quantity|floatformat:"-2" }} {{ item.unit }}</td>
+                                <td>{{ item.stored_date|date:"M j, Y" }}</td>
+                                <td>{% if item.use_by_date %}{{ item.use_by_date|date:"M j, Y" }}{% else %}<span class="pantry-muted">Not set</span>{% endif %}</td>
+                                <td><span class="leftover-expiry-badge leftover-expiry-{{ item.expiry_status_key }}">{{ item.expiry_status }}</span></td>
+                                <td><span class="leftover-food-status leftover-food-status-{{ item.status }}">{{ item.get_status_display }}</span></td>
+                                <td class="leftover-row-actions">
+                                    <a href="{% url 'leftover_edit' item.pk %}">Edit</a>
+                                    <a class="leftover-delete-link" href="{% url 'leftover_delete' item.pk %}">Delete</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% elif has_filters %}
+            <div class="pantry-empty-state">
+                <span aria-hidden="true">🔎</span>
+                <h4>No matching leftovers</h4>
+                <p>Try a different food name or filter.</p>
+                <a class="btn recipe-outline-button" href="{% url 'leftover_dashboard' %}">Clear filters</a>
+            </div>
+        {% else %}
+            <div class="pantry-empty-state">
+                <span aria-hidden="true">🍲</span>
+                <h4>No leftovers recorded yet</h4>
+                <p>Add stored food to keep track of its quantity and use-by date.</p>
+                <a class="btn recipe-primary-button" href="{% url 'leftover_create' %}">Add your first leftover</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

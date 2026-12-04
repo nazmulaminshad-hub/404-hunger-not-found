@@ -1,0 +1,39 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Family Preferences | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block family_nav_class %}active{% endblock %}
+{% block page_title %}Family Preferences{% endblock %}
+{% block page_subtitle %}Manage household members and their food preferences.{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-primary-button" href="{% url 'family_member_create' %}">+ Add family member</a>
+{% endblock %}
+
+{% block content %}
+    {% if family_members %}
+        <section class="family-member-grid" aria-label="Family members">
+            {% for member in family_members %}
+                <article class="family-member-card">
+                    <div class="family-member-card-heading">
+                        <div class="family-member-avatar" aria-hidden="true">{{ member.name|first|upper }}</div>
+                        <div>
+                            <h3>{{ member.name }}</h3>
+                            <p>{{ member.relationship }} · {{ member.age }} years old</p>
+                        </div>
+                    </div>
+                    <div class="family-member-card-meta">
+                        <span>{{ member.preferences.count }} preference{{ member.preferences.count|pluralize }}</span>
+                        <a class="btn recipe-outline-button" href="{% url 'family_member_detail' member.pk %}">View details</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </section>
+    {% else %}
+        <section class="family-empty-state">
+            <div class="family-empty-icon" aria-hidden="true">♡</div>
+            <h3>No family members yet</h3>
+            <p>Add a household member to record their dietary preferences, allergies, disliked foods, and restrictions.</p>
+            <a class="btn recipe-primary-button" href="{% url 'family_member_create' %}">Add your first family member</a>
+        </section>
+    {% endif %}
+{% endblock %}

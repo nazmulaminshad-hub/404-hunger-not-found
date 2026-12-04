@@ -1,0 +1,20 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Delete expense | Budget Tracking{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block budget_nav_class %}active{% endblock %}
+{% block page_title %}Delete expense{% endblock %}
+{% block page_subtitle %}{{ budget.title }} · {{ budget.month }}/{{ budget.year }}{% endblock %}
+
+{% block content %}
+    <section class="budget-delete-card">
+        <span aria-hidden="true">🗑️</span>
+        <h3>Delete {{ expense.description }}?</h3>
+        <p>This removes the {{ expense.amount|floatformat:2 }} expense from this budget's history.</p>
+        <form method="post" class="budget-form-actions">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">Delete expense</button>
+            <a class="btn recipe-cancel-button" href="{% url 'budget_detail' budget.pk %}">Cancel</a>
+        </form>
+    </section>
+{% endblock %}

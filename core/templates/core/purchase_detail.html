@@ -1,0 +1,58 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Purchase Details | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block grocery_nav_class %}{% endblock %}
+{% block purchase_nav_class %}active{% endblock %}
+{% block page_title %}Purchase Details{% endblock %}
+{% block page_subtitle %}Purchase recorded {{ purchase.purchase_date|date:"M j, Y, g:i a" }}.{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-outline-button" href="{% url 'purchase_history' %}">Back to purchase history</a>
+{% endblock %}
+
+{% block content %}
+    <section class="report-panel">
+        <div class="report-panel-heading">
+            <div>
+                <h3>Purchased items</h3>
+                <p>These are saved item snapshots and are independent of current grocery and pantry records.</p>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle report-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Item</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col" class="text-end">Actual unit price</th>
+                        <th scope="col" class="text-end">Line total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in purchase.items.all %}
+                        <tr>
+                            <td>{{ item.item_name }}</td>
+                            <td>{{ item.quantity|floatformat:"-2" }} {{ item.unit }}</td>
+                            <td class="text-end">{{ item.actual_unit_price|floatformat:2 }}</td>
+                            <td class="text-end">{{ item.line_total|floatformat:2 }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="row justify-content-end">
+            <div class="col-12 col-md-6 col-lg-4">
+                <dl class="row mb-0">
+                    <dt class="col-7">Subtotal</dt>
+                    <dd class="col-5 text-end">{{ purchase.subtotal|floatformat:2 }}</dd>
+                    <dt class="col-7">Discount</dt>
+                    <dd class="col-5 text-end">{{ purchase.discount_amount|floatformat:2 }}</dd>
+                    <dt class="col-7">Final total</dt>
+                    <dd class="col-5 text-end fw-bold">{{ purchase.final_total|floatformat:2 }}</dd>
+                    <dt class="col-7">Payment method</dt>
+                    <dd class="col-5 text-end">{{ purchase.payment_method }}</dd>
+                </dl>
+            </div>
+        </div>
+    </section>
+{% endblock %}

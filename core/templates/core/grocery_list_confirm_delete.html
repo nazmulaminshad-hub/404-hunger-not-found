@@ -1,0 +1,20 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Delete {{ grocery_list.title }} | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block grocery_nav_class %}active{% endblock %}
+{% block page_title %}Delete grocery list{% endblock %}
+{% block page_subtitle %}Review this action before continuing.{% endblock %}
+
+{% block content %}
+    <section class="recipe-delete-card grocery-delete-card">
+        <span class="recipe-delete-icon" aria-hidden="true">🧾</span>
+        <h1>Delete “{{ grocery_list.title }}”?</h1>
+        <p>This will permanently delete the list and all of its items. This action cannot be undone.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn recipe-delete-button" type="submit">Yes, delete list</button>
+            <a class="btn recipe-cancel-button" href="{% url 'grocery_list_detail' grocery_list.pk %}">Keep list</a>
+        </form>
+    </section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Meal Planning | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block meal_planning_nav_class %}active{% endblock %}
+{% block page_title %}Weekly meal planner{% endblock %}
+{% block page_subtitle %}Plan breakfasts, lunches, dinners, and snacks for the week.{% endblock %}
+
+{% block header_actions %}
+    <a class="btn recipe-primary-button" href="{% url 'meal_plan_create' %}">+ Plan a meal</a>
+{% endblock %}
+
+{% block content %}
+    <section class="meal-week-toolbar" aria-label="Choose a week">
+        <a class="btn recipe-outline-button" href="{% url 'meal_plan_week' %}?week={{ previous_week|date:'Y-m-d' }}">← Previous week</a>
+        <div class="meal-week-label">
+            <strong>{{ week_start|date:"M j" }} – {{ week_end|date:"M j, Y" }}</strong>
+            <a href="{% url 'meal_plan_week' %}">Today</a>
+        </div>
+        <a class="btn recipe-outline-button" href="{% url 'meal_plan_week' %}?week={{ next_week|date:'Y-m-d' }}">Next week →</a>
+    </section>
+
+    <div class="row g-3 meal-week-grid">
+        {% for day in days %}
+            <div class="col-12 col-md-6 col-xl-4">
+                <section class="meal-day-card">
+                    <header class="meal-day-heading">
+                        <h3>{{ day.date|date:"l" }}</h3>
+                        <span>{{ day.date|date:"M j" }}</span>
+                    </header>
+                    <div class="meal-day-slots">
+                        {% for meal in day.meals %}
+                            <article class="meal-slot">
+                                <div class="meal-slot-title">
+                                    <span>{{ meal.label }}</span>
+                                    {% if meal.plan %}
+                                        <a href="{% url 'meal_plan_edit' meal.plan.pk %}" aria-label="Edit {{ meal.label }} on {{ day.date|date:'l, M j' }}">Edit</a>
+                                    {% endif %}
+                                </div>
+                                {% if meal.plan %}
+                                    <a class="meal-slot-recipe" href="{% url 'recipe_detail' meal.plan.recipe.pk %}">{{ meal.plan.recipe.title }}</a>
+                                    <p class="meal-slot-servings">{{ meal.plan.servings }} serving{{ meal.plan.servings|pluralize }}</p>
+                                    <a class="meal-slot-remove" href="{% url 'meal_plan_delete' meal.plan.pk %}">Remove meal</a>
+                                {% else %}
+                                    <a class="meal-slot-add" href="{% url 'meal_plan_create' %}?date={{ day.date|date:'Y-m-d' }}&amp;meal_type={{ meal.value }}">+ Add a meal</a>
+                                {% endif %}
+                            </article>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Grocery Lists | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block grocery_nav_class %}active{% endblock %}
+{% block page_title %}Grocery management{% endblock %}
+{% block page_subtitle %}Keep shopping lists organized and track what you have picked up.{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-primary-button" href="{% url 'grocery_list_create' %}">+ Create grocery list</a>
+{% endblock %}
+
+{% block content %}
+    <section class="row g-3 grocery-summary">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="grocery-stat-card"><span aria-hidden="true">🧾</span><div><p>Lists</p><strong>{{ list_count }}</strong></div></div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="grocery-stat-card"><span aria-hidden="true">🛒</span><div><p>Total items</p><strong>{{ total_items }}</strong></div></div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="grocery-stat-card"><span aria-hidden="true">✓</span><div><p>Purchased</p><strong>{{ purchased_count }}</strong></div></div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="grocery-stat-card grocery-pending-stat"><span aria-hidden="true">⏳</span><div><p>Pending</p><strong>{{ pending_count }}</strong></div></div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="grocery-stat-card grocery-estimated-stat">
+                <span aria-hidden="true">≈</span>
+                <div>
+                    <p>Estimated total</p>
+                    <strong>{{ estimated_grocery_cost|floatformat:2 }}</strong>
+                    <small>Excludes {{ unpriced_item_count }} item{{ unpriced_item_count|pluralize }} without a price</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="grocery-lists-section">
+        <div class="grocery-section-heading">
+            <div>
+                <h3>Your grocery lists</h3>
+                <p>Each list keeps its own purchased and remaining item counts.</p>
+            </div>
+            <form class="grocery-list-search" method="get" action="{% url 'grocery_dashboard' %}">
+                <label class="visually-hidden" for="grocery-list-search">Search grocery lists</label>
+                <input id="grocery-list-search" class="form-control" type="search" name="q" value="{{ search_query }}" placeholder="Search lists">
+                <button class="btn recipe-outline-button" type="submit">Search</button>
+            </form>
+        </div>
+
+        {% if grocery_lists %}
+            <div class="row g-3">
+                {% for grocery_list in grocery_lists %}
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <article class="grocery-list-card">
+                            <div class="grocery-list-card-heading">
+                                <span class="grocery-list-icon" aria-hidden="true">🧺</span>
+                                <div>
+                                    <h4><a href="{% url 'grocery_list_detail' grocery_list.pk %}">{{ grocery_list.title }}</a></h4>
+                                    <p>Created {{ grocery_list.created_at|date:"M j, Y" }}</p>
+                                </div>
+                            </div>
+                            <div class="grocery-list-counts">
+                                <span>{{ grocery_list.total_items }} item{{ grocery_list.total_items|pluralize }}</span>
+                                <span>{{ grocery_list.pending_items }} pending</span>
+                                <span>{{ grocery_list.purchased_items }} purchased</span>
+                            </div>
+                            <a class="grocery-open-link" href="{% url 'grocery_list_detail' grocery_list.pk %}">Open list <span aria-hidden="true">→</span></a>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% elif search_query %}
+            <div class="grocery-empty-state">
+                <span aria-hidden="true">🔎</span>
+                <h4>No matching grocery lists</h4>
+                <p>Try a different title or clear your search.</p>
+                <a class="btn recipe-outline-button" href="{% url 'grocery_dashboard' %}">Show all lists</a>
+            </div>
+        {% else %}
+            <div class="grocery-empty-state">
+                <span aria-hidden="true">🛍️</span>
+                <h4>Create your first grocery list</h4>
+                <p>Gather ingredients in one place and keep track of your shopping.</p>
+                <a class="btn recipe-primary-button" href="{% url 'grocery_list_create' %}">Create grocery list</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

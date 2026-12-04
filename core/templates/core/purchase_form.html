@@ -1,0 +1,81 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Record Purchase | {{ grocery_list.title }}{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block grocery_nav_class %}active{% endblock %}
+{% block page_title %}Record Purchase{% endblock %}
+{% block page_subtitle %}Save actual purchase prices for selected items from {{ grocery_list.title }}.{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-outline-button" href="{% url 'grocery_list_detail' grocery_list.pk %}">Back to grocery list</a>
+{% endblock %}
+
+{% block content %}
+    {% if not eligible_items %}
+        <div class="alert alert-info" role="status">
+            There are no purchased items available to record. Items already recorded cannot be recorded twice.
+        </div>
+    {% else %}
+        <form method="post" class="recipe-editor">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <section class="recipe-editor-section">
+                <div class="recipe-section-heading">
+                    <span aria-hidden="true">🧾</span>
+                    <div>
+                        <h2>Purchased items</h2>
+                        <p>Select the items in this purchase and enter their actual unit prices. Estimated prices are not copied.</p>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    {% for row in form.purchase_item_rows %}
+                        <div class="col-12">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body row g-3 align-items-center">
+                                    <div class="col-md-7">
+                                        <div class="form-check">
+                                            {{ row.select }}
+                                            <label class="form-check-label fw-semibold" for="{{ row.select.id_for_label }}">
+                                                {{ row.item.ingredient.name }}
+                                            </label>
+                                        </div>
+                                        <div class="small text-muted mt-1">
+                                            Quantity: {{ row.item.quantity|floatformat:"-2" }} {{ row.item.unit }}
+                                        </div>
+                                        {% if row.select.errors %}<div class="text-danger small">{{ row.select.errors }}</div>{% endif %}
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label class="form-label" for="{{ row.price.id_for_label }}">{{ row.price.label }}</label>
+                                        {{ row.price }}
+                                        {% if row.price.errors %}<div class="text-danger small">{{ row.price.errors }}</div>{% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="row g-3 mt-2">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="{{ form.discount_amount.id_for_label }}">Discount amount</label>
+                        {{ form.discount_amount }}
+                        {% if form.discount_amount.errors %}<div class="text-danger small">{{ form.discount_amount.errors }}</div>{% endif %}
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="{{ form.payment_method.id_for_label }}">Payment method</label>
+                        {{ form.payment_method }}
+                        {% if form.payment_method.errors %}<div class="text-danger small">{{ form.payment_method.errors }}</div>{% endif %}
+                    </div>
+                </div>
+
+                <div class="recipe-form-actions mt-4">
+                    <button class="btn recipe-primary-button" type="submit">Save purchase</button>
+                    <a class="btn recipe-cancel-button" href="{% url 'grocery_list_detail' grocery_list.pk %}">Cancel</a>
+                </div>
+            </section>
+        </form>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}My Pantry | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block pantry_nav_class %}active{% endblock %}
+{% block page_title %}My Pantry{% endblock %}
+{% block page_subtitle %}Keep track of what you have and what to use soon.{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-primary-button" href="{% url 'pantry_item_create' %}">+ Add pantry item</a>
+{% endblock %}
+
+{% block content %}
+    <section class="row g-3 pantry-summary">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="pantry-stat-card">
+                <span class="pantry-stat-icon" aria-hidden="true">🧺</span>
+                <div><p>Pantry items</p><strong>{{ total_items }}</strong></div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="pantry-stat-card">
+                <span class="pantry-stat-icon" aria-hidden="true">🥕</span>
+                <div><p>Unique ingredients</p><strong>{{ unique_ingredients }}</strong></div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="pantry-stat-card pantry-low-stock-stat">
+                <span class="pantry-stat-icon" aria-hidden="true">📉</span>
+                <div><p>Low-stock items</p><strong>{{ low_stock_count }}</strong></div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="pantry-stat-card pantry-expiry-stat">
+                <span class="pantry-stat-icon" aria-hidden="true">⏳</span>
+                <div><p>Expiring in 7 days</p><strong>{{ upcoming_items|length }}</strong></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="pantry-expiry-panel pantry-low-stock-panel" aria-labelledby="low-stock-heading">
+        <div class="pantry-section-heading">
+            <div>
+                <p class="pantry-kicker">RESTOCK SOON</p>
+                <h3 id="low-stock-heading">Low-stock items</h3>
+            </div>
+            <span class="pantry-expiry-count">{{ low_stock_count }} item{{ low_stock_count|pluralize }}</span>
+        </div>
+        {% if low_stock_items %}
+            <div class="pantry-expiry-list">
+                {% for item in low_stock_items %}
+                    <div class="pantry-expiry-item">
+                        <div>
+                            <strong>{{ item.ingredient.name }}</strong>
+                            <span>Current: {{ item.quantity|floatformat:"-2" }} {{ item.unit }}</span>
+                        </div>
+                        <span class="pantry-low-stock-threshold">
+                            Threshold: {{ item.low_stock_threshold|floatformat:"-2" }} {{ item.unit }}
+                        </span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="pantry-muted mb-0">No items are at or below their configured thresholds.</p>
+        {% endif %}
+    </section>
+
+    <section class="pantry-expiry-panel" aria-labelledby="upcoming-expiry-heading">
+        <div class="pantry-section-heading">
+            <div>
+                <p class="pantry-kicker">USE THESE SOON</p>
+                <h3 id="upcoming-expiry-heading">Upcoming expiry dates</h3>
+            </div>
+            <span class="pantry-expiry-count">{{ upcoming_items|length }} item{{ upcoming_items|length|pluralize }}</span>
+        </div>
+        {% if upcoming_items %}
+            <div class="pantry-expiry-list">
+                {% for item in upcoming_items %}
+                    <div class="pantry-expiry-item">
+                        <div>
+                            <strong>{{ item.ingredient.name }}</strong>
+                            <span>{{ item.quantity|floatformat:"-2" }} {{ item.unit }}</span>
+                        </div>
+                        <div class="pantry-expiry-meta">
+                            <span class="expiry-status-badge expiry-status-{{ item.expiry_status_key }}">{{ item.expiry_status }}</span>
+                            <time datetime="{{ item.expiry_date|date:'Y-m-d' }}">{{ item.expiry_date|date:"M j" }}</time>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="pantry-muted mb-0">Nothing is due to expire in the next 7 days.</p>
+        {% endif %}
+    </section>
+
+    <section class="pantry-inventory-section">
+        <div class="pantry-inventory-heading">
+            <div>
+                <h3>Inventory</h3>
+                <p>Quantities shown are the available stock for each item.</p>
+            </div>
+        </div>
+        <form class="pantry-filters" method="get" action="{% url 'pantry_dashboard' %}">
+            <div class="pantry-search-field">
+                <label class="visually-hidden" for="pantry-search">Search by ingredient name</label>
+                <input id="pantry-search" class="form-control" type="search" name="q" value="{{ search_query }}" placeholder="Search ingredients">
+            </div>
+            <div class="pantry-category-field">
+                <label class="visually-hidden" for="pantry-category">Filter by category</label>
+                <select id="pantry-category" class="form-select" name="category">
+                    <option value="">All categories</option>
+                    {% for category in categories %}
+                        <option value="{{ category }}" {% if category == selected_category %}selected{% endif %}>{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="btn recipe-outline-button" type="submit">Filter</button>
+            {% if search_query or selected_category %}
+                <a class="pantry-clear-filter" href="{% url 'pantry_dashboard' %}">Clear</a>
+            {% endif %}
+        </form>
+
+        {% if items %}
+            <div class="table-responsive pantry-table-wrap">
+                <table class="table align-middle pantry-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Ingredient</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Available quantity</th>
+                            <th scope="col">Expiry date</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <td class="pantry-item-name">{{ item.ingredient.name }}</td>
+                                <td>{% if item.ingredient.category %}{{ item.ingredient.category }}{% else %}<span class="pantry-muted">Uncategorized</span>{% endif %}</td>
+                                <td><strong class="pantry-quantity">{{ item.quantity|floatformat:"-2" }} {{ item.unit }}</strong></td>
+                                <td>
+                                    {% if item.expiry_date %}
+                                        {{ item.expiry_date|date:"M j, Y" }}
+                                    {% endif %}
+                                    <span class="expiry-status-badge expiry-status-{{ item.expiry_status_key }}">{{ item.expiry_status }}</span>
+                                </td>
+                                <td class="pantry-row-actions">
+                                    <a href="{% url 'pantry_item_edit' item.pk %}">Edit</a>
+                                    <a class="pantry-delete-link" href="{% url 'pantry_item_delete' item.pk %}">Delete</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% elif search_query or selected_category %}
+            <div class="pantry-empty-state">
+                <span aria-hidden="true">🔎</span>
+                <h4>No matching pantry items</h4>
+                <p>Try a different ingredient name or category.</p>
+                <a class="btn recipe-outline-button" href="{% url 'pantry_dashboard' %}">Clear filters</a>
+            </div>
+        {% else %}
+            <div class="pantry-empty-state">
+                <span aria-hidden="true">🥬</span>
+                <h4>Your pantry is ready to organize</h4>
+                <p>Add ingredients and quantities to start tracking your available stock.</p>
+                <a class="btn recipe-primary-button" href="{% url 'pantry_item_create' %}">Add your first item</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

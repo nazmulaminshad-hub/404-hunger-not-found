@@ -1,0 +1,94 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}Expiry Alerts | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block pantry_nav_class %}{% endblock %}
+{% block expiry_nav_class %}active{% endblock %}
+{% block page_title %}Expiry Alerts{% endblock %}
+{% block page_subtitle %}See what is expired, expiring soon, or safely stocked.{% endblock %}
+{% block header_actions %}
+    <a class="btn recipe-outline-button" href="{% url 'pantry_dashboard' %}">Back to pantry</a>
+{% endblock %}
+
+{% block content %}
+    <section class="expiry-alert-page">
+        <div class="expiry-alert-note">
+            Reminder dates are scheduled for seven days before expiry. Reminders are shown here only; no email or external notifications are sent.
+        </div>
+
+        <section class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 expiry-summary" aria-label="Expiry status summary">
+            {% for summary in summary_counts %}
+                <div class="col">
+                    <div class="expiry-summary-card expiry-summary-{{ summary.key }}">
+                        <span class="expiry-status-badge expiry-status-{{ summary.key }}">{{ summary.label }}</span>
+                        <strong>{{ summary.count }}</strong>
+                        <span class="expiry-summary-caption">pantry item{{ summary.count|pluralize }}</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </section>
+
+        <section class="expiry-inventory-section" aria-labelledby="expiry-inventory-heading">
+            <div class="expiry-section-heading">
+                <div>
+                    <p class="pantry-kicker">YOUR PANTRY</p>
+                    <h3 id="expiry-inventory-heading">Expiry overview</h3>
+                </div>
+                <a class="btn recipe-primary-button" href="{% url 'pantry_item_create' %}">+ Add pantry item</a>
+            </div>
+
+            {% if entries %}
+                <div class="table-responsive expiry-table-wrap">
+                    <table class="table align-middle expiry-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Food</th>
+                                <th scope="col">Quantity</th>
+                                <th scope="col">Expiry date</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Remaining</th>
+                                <th scope="col">Reminder</th>
+                                <th scope="col"><span class="visually-hidden">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entry in entries %}
+                                <tr>
+                                    <td class="expiry-food-name">{{ entry.item.ingredient.name }}</td>
+                                    <td>{{ entry.item.quantity|floatformat:"-2" }} {{ entry.item.unit }}</td>
+                                    <td>
+                                        {% if entry.item.expiry_date %}
+                                            {{ entry.item.expiry_date|date:"M j, Y" }}
+                                        {% else %}
+                                            <span class="pantry-muted">Not set</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><span class="expiry-status-badge expiry-status-{{ entry.status_key }}">{{ entry.status_label }}</span></td>
+                                    <td>{{ entry.remaining_label }}</td>
+                                    <td>
+                                        {% if entry.alert %}
+                                            <span class="expiry-reminder-date">{{ entry.alert.alert_date|date:"M j, Y" }}</span>
+                                            <span class="expiry-reminder-state">{% if entry.alert.is_sent %}Sent{% else %}Not sent{% endif %}</span>
+                                        {% else %}
+                                            <span class="pantry-muted">No reminder</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="expiry-row-action">
+                                        <a href="{% url 'pantry_item_edit' entry.item.pk %}">Edit</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="pantry-empty-state">
+                    <span aria-hidden="true">⏳</span>
+                    <h4>No pantry items yet</h4>
+                    <p>Add pantry items to see their expiry status and reminder dates.</p>
+                    <a class="btn recipe-primary-button" href="{% url 'pantry_item_create' %}">Add your first item</a>
+                </div>
+            {% endif %}
+        </section>
+    </section>
+{% endblock %}

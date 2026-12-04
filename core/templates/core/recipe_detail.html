@@ -1,0 +1,68 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}{{ recipe.title }} | 404 Hunger Not Found{% endblock %}
+{% block page_title %}{{ recipe.title }}{% endblock %}
+{% block page_subtitle %}Eat Smart. Plan Better. Stay Full.{% endblock %}
+
+{% block header_actions %}
+    {% if perms.core.change_recipe %}
+        <a class="btn recipe-outline-button" href="{% url 'recipe_edit' recipe.pk %}">Edit recipe</a>
+    {% endif %}
+    {% if perms.core.delete_recipe %}
+        <a class="btn recipe-danger-outline" href="{% url 'recipe_delete' recipe.pk %}">Delete</a>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <a class="recipe-back-link" href="{% url 'recipe_list' %}">← Back to recipes</a>
+    <div class="recipe-detail-layout">
+        <div class="recipe-detail-main">
+            <section class="recipe-detail-card">
+                <div class="recipe-detail-heading">
+                    <span class="recipe-detail-icon" aria-hidden="true">🍲</span>
+                    <div>
+                        <p class="recipe-kicker">RECIPE</p>
+                        <h1>{{ recipe.title }}</h1>
+                    </div>
+                </div>
+                {% if recipe.description %}
+                    <p class="recipe-detail-description">{{ recipe.description|linebreaksbr }}</p>
+                {% endif %}
+                <div class="recipe-detail-stats">
+                    <div><span>Preparation</span><strong>{{ recipe.preparation_time }} min</strong></div>
+                    <div><span>Cooking</span><strong>{{ recipe.cooking_time }} min</strong></div>
+                    <div><span>Servings</span><strong>{{ recipe.servings }}</strong></div>
+                </div>
+            </section>
+
+            <section class="recipe-detail-card">
+                <div class="recipe-section-heading">
+                    <span aria-hidden="true">📝</span>
+                    <h2>Cooking instructions</h2>
+                </div>
+                <div class="recipe-instructions">{{ recipe.instructions|linebreaks }}</div>
+            </section>
+        </div>
+
+        <aside class="recipe-detail-card recipe-ingredients-card">
+            <div class="recipe-section-heading">
+                <span aria-hidden="true">🥬</span>
+                <h2>Ingredients</h2>
+            </div>
+            {% with ingredients=recipe.recipe_ingredients.all %}
+                {% if ingredients %}
+                    <ul class="recipe-ingredient-list">
+                        {% for recipe_ingredient in ingredients %}
+                            <li>
+                                <span>{{ recipe_ingredient.ingredient.name }}</span>
+                                <strong>{{ recipe_ingredient.quantity|floatformat:"-2" }} {{ recipe_ingredient.unit }}</strong>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="recipe-muted">No ingredients have been added to this recipe yet.</p>
+                {% endif %}
+            {% endwith %}
+        </aside>
+    </div>
+{% endblock %}

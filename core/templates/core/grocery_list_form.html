@@ -1,0 +1,33 @@
+{% extends "core/recipe_base.html" %}
+
+{% block title %}{{ page_heading }} | 404 Hunger Not Found{% endblock %}
+{% block recipe_nav_class %}{% endblock %}
+{% block grocery_nav_class %}active{% endblock %}
+{% block page_title %}{{ page_heading }}{% endblock %}
+{% block page_subtitle %}Give this shopping list a name you will recognize.{% endblock %}
+
+{% block content %}
+    <form method="post" class="grocery-editor">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <section class="recipe-editor-section grocery-form-card">
+            <div class="recipe-section-heading">
+                <span aria-hidden="true">🧾</span>
+                <div><h2>List details</h2></div>
+            </div>
+            {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<div class="recipe-field-errors">{{ field.errors }}</div>{% endif %}
+                </div>
+            {% endfor %}
+            <div class="grocery-form-actions">
+                <button class="btn recipe-primary-button" type="submit">{{ submit_label }}</button>
+                <a class="btn recipe-cancel-button" href="{% url 'grocery_dashboard' %}">Cancel</a>
+            </div>
+        </section>
+    </form>
+{% endblock %}
