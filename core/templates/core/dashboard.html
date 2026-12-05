@@ -18,8 +18,8 @@
 
 <body>
 
-    <!-- Sidebar -->
-    <div class="sidebar">
+    <!-- Main navigation -->
+    <nav class="sidebar" id="main-navigation" aria-label="Main navigation">
 
         <div class="sidebar-brand">
             <img src="{% static 'core/images/brand-icon.png.png' %}" alt="404 Hunger Not Found chef icon">
@@ -27,7 +27,7 @@
         </div>
         <p class="small text-light">Eat Smart. Plan Better. Stay Full.</p>
 
-        <a class="active" href="/">Dashboard</a>
+        <a class="active" href="{% url 'dashboard' %}">Dashboard</a>
         <a href="{% url 'meal_plan_week' %}">Meal Planning</a>
         <a href="{% url 'recipe_list' %}">Recipes</a>
         <a href="{% url 'pantry_dashboard' %}">My Pantry</a>
@@ -39,9 +39,8 @@
         <a href="{% url 'reports_dashboard' %}">Reports &amp; Analytics</a>
         <a href="{% url 'family_dashboard' %}">Family Preferences</a>
         <a href="{% url 'profile' %}">Profile</a>
-        <a href="/admin/">Admin Panel</a>
 
-    </div>
+    </nav>
 
 
     <!-- Main Content -->
@@ -50,9 +49,21 @@
         <!-- Header -->
         <header class="topbar">
 
-            <div>
-                <h2>Dashboard</h2>
-                <p>Welcome to your smart meal management system.</p>
+            <div class="topbar-leading">
+                <button
+                    class="nav-menu-toggle"
+                    type="button"
+                    aria-label="Toggle main navigation"
+                    aria-controls="main-navigation"
+                    aria-expanded="true"
+                    data-navigation-toggle
+                >
+                    <span aria-hidden="true">&#9776;</span>
+                </button>
+                <div>
+                    <h2>Dashboard</h2>
+                    <p>Welcome to your smart meal management system.</p>
+                </div>
             </div>
 
             <span class="profile">My Account</span>
@@ -279,5 +290,6 @@
 
     </main>
 
+    <script src="{% static 'core/js/main_navigation.js' %}" defer></script>
 </body>
 </html>

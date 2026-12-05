@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
 </head>
 <body>
-    <div class="sidebar">
+    <nav class="sidebar" id="main-navigation" aria-label="Main navigation">
         <div class="sidebar-brand">
             <img src="{% static 'core/images/brand-icon.png.png' %}" alt="404 Hunger Not Found chef icon">
             <h3>404 Hunger Not Found</h3>
@@ -28,7 +28,6 @@
         <a class="{% block reports_nav_class %}{% endblock %}" href="{% url 'reports_dashboard' %}">Reports &amp; Analytics</a>
         <a class="{% block family_nav_class %}{% endblock %}" href="{% url 'family_dashboard' %}">Family Preferences</a>
         <a class="{% block profile_nav_class %}{% endblock %}" href="{% url 'profile' %}">Profile</a>
-        <a href="/admin/">Admin Panel</a>
         <div class="sidebar-account">
             {% if user.is_authenticated %}
                 <span>Signed in as {{ user.username }}</span>
@@ -40,13 +39,25 @@
                 <a href="{% url 'login' %}">Log in</a>
             {% endif %}
         </div>
-    </div>
+    </nav>
 
     <main class="main-content">
         <header class="topbar">
-            <div>
-                <h2>{% block page_title %}Recipes{% endblock %}</h2>
-                <p>{% block page_subtitle %}Find inspiration for your next meal.{% endblock %}</p>
+            <div class="topbar-leading">
+                <button
+                    class="nav-menu-toggle"
+                    type="button"
+                    aria-label="Toggle main navigation"
+                    aria-controls="main-navigation"
+                    aria-expanded="true"
+                    data-navigation-toggle
+                >
+                    <span aria-hidden="true">&#9776;</span>
+                </button>
+                <div>
+                    <h2>{% block page_title %}Recipes{% endblock %}</h2>
+                    <p>{% block page_subtitle %}Find inspiration for your next meal.{% endblock %}</p>
+                </div>
             </div>
             <div class="recipe-header-actions">{% block header_actions %}{% endblock %}</div>
         </header>
@@ -63,6 +74,7 @@
         {% block content %}{% endblock %}
     </main>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="{% static 'core/js/main_navigation.js' %}" defer></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

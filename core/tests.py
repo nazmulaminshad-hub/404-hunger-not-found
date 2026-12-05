@@ -6,7 +6,7 @@ from unittest.mock import patch
 from django.contrib.auth.models import User
 from django.db.models.deletion import ProtectedError
 from django.test import Client, TestCase
-from django.urls import reverse
+from django.urls import resolve, reverse
 from django.utils import timezone
 
 from .forms import (
@@ -243,6 +243,58 @@ class DashboardSummaryTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(response.url.startswith(reverse("login")))
         self.assertIn("dashboard", response.url)
+
+
+class MainNavigationTests(TestCase):
+    navigation_routes = (
+        "dashboard",
+        "meal_plan_week",
+        "recipe_list",
+        "pantry_dashboard",
+        "grocery_dashboard",
+        "purchase_history",
+        "expiry_alert_list",
+        "leftover_dashboard",
+        "budget_dashboard",
+        "reports_dashboard",
+        "family_dashboard",
+        "profile",
+    )
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="navigation-user",
+            password="safe-password",
+        )
+        self.client.force_login(self.user)
+
+    def assert_navigation_present(self, response):
+        for route_name in self.navigation_routes:
+            url = reverse(route_name)
+            self.assertContains(response, f'href="{url}"')
+            self.assertEqual(resolve(url).url_name, route_name)
+
+        self.assertContains(response, 'aria-controls="main-navigation"')
+        self.assertContains(response, 'aria-label="Toggle main navigation"')
+        self.assertNotContains(response, "Admin Panel")
+        self.assertNotContains(response, 'href="/admin/"')
+
+    def test_dashboard_navigation_has_all_user_facing_routes(self):
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assert_navigation_present(response)
+
+    def test_shared_navigation_preserves_logout_and_active_recipe_link(self):
+        response = self.client.get(reverse("recipe_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assert_navigation_present(response)
+        self.assertContains(response, f'action="{reverse("logout")}"')
+        self.assertContains(
+            response,
+            f'<a class="active" href="{reverse("recipe_list")}">Recipes</a>',
+        )
 
 
 class RecipeManagementTests(TestCase):
