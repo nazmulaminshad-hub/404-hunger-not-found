@@ -284,12 +284,22 @@ class MainNavigationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assert_navigation_present(response)
+        self.assertContains(
+            response,
+            f'<a class="active" href="{reverse("dashboard")}">My Kitchen</a>',
+        )
+        self.assertContains(response, "<h2>My Kitchen</h2>")
+        self.assertContains(response, "<title>My Kitchen | 404 Hunger Not Found</title>")
 
     def test_shared_navigation_preserves_logout_and_active_recipe_link(self):
         response = self.client.get(reverse("recipe_list"))
 
         self.assertEqual(response.status_code, 200)
         self.assert_navigation_present(response)
+        self.assertContains(
+            response,
+            f'href="{reverse("dashboard")}">My Kitchen</a>',
+        )
         self.assertContains(response, f'action="{reverse("logout")}"')
         self.assertContains(
             response,
