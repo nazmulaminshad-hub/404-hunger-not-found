@@ -53,6 +53,12 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 SECURE_SSL_REDIRECT = _environment_flag(
     "DJANGO_SECURE_SSL_REDIRECT",
     default=not DEBUG,
@@ -77,6 +83,9 @@ SECURE_HSTS_PRELOAD = _environment_flag(
     default=False,
 )
 SECURE_CONTENT_TYPE_NOSNIFF = True
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 
 # Application definition
