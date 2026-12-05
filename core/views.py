@@ -120,6 +120,13 @@ def _budget_metrics(budget, user):
     }
 
 
+def home_redirect(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+    return redirect("login")
+
+
+@login_required(login_url="login")
 def dashboard(request):
     current_date = timezone.localdate()
     week_start = current_date - timedelta(days=current_date.weekday())

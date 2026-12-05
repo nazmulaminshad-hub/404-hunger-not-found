@@ -206,7 +206,7 @@ class DashboardSummaryTests(TestCase):
             grocery_response.context["pending_count"],
         )
 
-    def test_anonymous_dashboard_does_not_expose_user_meals_or_groceries(self):
+    def test_anonymous_root_redirects_to_login_without_exposing_user_data(self):
         self.create_meal(
             user=self.user,
             date=self.today,
@@ -221,13 +221,28 @@ class DashboardSummaryTests(TestCase):
             is_purchased=True,
         )
 
+        response = self.client.get(reverse("home"))
+
+        self.assertRedirects(response, reverse("login"))
+        self.assertNotContains(
+            response,
+            "Dashboard vegetable bowl",
+            status_code=302,
+        )
+
+    def test_authenticated_root_redirects_to_dashboard(self):
+        self.client.force_login(self.user)
+
+        response = self.client.get(reverse("home"))
+
+        self.assertRedirects(response, reverse("dashboard"))
+
+    def test_dashboard_direct_access_requires_authentication(self):
         response = self.client.get(reverse("dashboard"))
 
-        self.assertEqual(response.context["today_meals"], [])
-        self.assertEqual(response.context["total_grocery_items"], 0)
-        self.assertEqual(response.context["purchased_grocery_items"], 0)
-        self.assertEqual(response.context["pending_grocery_items"], 0)
-        self.assertNotContains(response, "Dashboard vegetable bowl")
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(reverse("login")))
+        self.assertIn("dashboard", response.url)
 
 
 class RecipeManagementTests(TestCase):
@@ -443,6 +458,11 @@ class AuthenticationSecurityTests(TestCase):
             username="auth-user",
             password="Strong-Password-987!",
         )
+
+    def test_login_page_links_to_registration(self):
+        response = self.client.get(reverse("login"))
+
+        self.assertContains(response, f'href="{reverse("register")}"')
 
     def test_login_rejects_invalid_credentials_and_creates_session_on_success(self):
         failed_response = self.client.post(
